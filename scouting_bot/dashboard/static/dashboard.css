@@ -147,7 +147,7 @@ img { max-width: 100%; }
   color: var(--p-texto-2); font-weight: 500;
   overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
 }
-.nav-inline, .topbar .logout, .topbar-user { display: none; }
+.nav-inline, .topbar .logout, .topbar-user, .topbar-search { display: none; }
 
 /* Menus (site menu and the match bar's actions): native <details>. */
 .menu { position: relative; }
@@ -225,7 +225,22 @@ img { max-width: 100%; }
   .topbar { gap: var(--p-e3); padding-left: var(--p-e4); padding-right: var(--p-e4); }
   .nav-inline a { padding: 7px 10px; }
 }
-@media (min-width: 1100px) { .user-text { display: flex; } }
+/* Search players by name or team, where the bar has room for it. */
+@media (min-width: 1200px) {
+  .topbar-search {
+    display: flex; align-items: center; gap: var(--p-e2);
+    width: 290px; height: 38px; padding: 0 var(--p-e3); margin: 0;
+    background: var(--p-blanco); border: 1px solid var(--p-borde); border-radius: var(--p-r-md);
+    color: var(--p-texto-2);
+  }
+  .topbar-search:focus-within { border-color: var(--p-navy); box-shadow: var(--p-foco); }
+  .topbar-search input[type="search"] {
+    flex: 1; min-width: 0; height: 100%; min-height: 0; padding: 0; border: none; border-radius: 0;
+    background: none; font-size: var(--p-t-base); color: var(--p-texto);
+  }
+  .topbar-search input:focus-visible { box-shadow: none; }
+  .user-text { display: flex; }
+}
 
 /* ── Match bar (pitch and score sheet) ── */
 .matchbar {

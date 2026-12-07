@@ -105,13 +105,25 @@ def decision_for_rating(rating: float | None) -> str | None:
     return RATING_DECISIONS[level] if level is not None else None
 
 
+# Where the legacy /decision statuses sit on the 1–5 scale, so they are shown
+# in the colour of the rating decision they stand beside: Avanzar is an explicit
+# "move this player forward", Seguir observando is the same watch-list tier as
+# "A seguir", Descartar is "A descartar". Pendiente is "no decision yet" and
+# has no level.
+LEGACY_DECISION_LEVELS = {
+    DECISION_ADVANCE: 5,
+    DECISION_WATCH: 2,
+    DECISION_DISCARD: 1,
+}
+
+
 def decision_level(decision: str | None) -> int | None:
-    """The level a rating-derived decision label belongs to ("A firmar" → 5).
-    None for the legacy /decision statuses, which sit outside the 1–5 scale."""
+    """The level a decision label is shown at ("A firmar" → 5, "Descartar" → 1).
+    None for "Pendiente", for no decision, and for anything unknown."""
     for level, label in RATING_DECISIONS.items():
         if label == decision:
             return level
-    return None
+    return LEGACY_DECISION_LEVELS.get(decision)
 
 
 def current_age(

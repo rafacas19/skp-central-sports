@@ -29,11 +29,15 @@ def test_rating_level_is_the_bucket_behind_the_decision(rating, level):
     assert decision_for_rating(rating) == expected
 
 
-def test_decision_level_only_knows_the_rating_decisions():
+def test_decision_level_places_every_decision_on_the_scale():
     for level, label in RATING_DECISIONS.items():
         assert decision_level(label) == level
-    # Legacy /decision statuses and blanks sit outside the five-colour scale.
-    assert decision_level("Avanzar") is None
+    # Legacy /decision statuses take the colour of the tier they stand beside.
+    assert decision_level("Avanzar") == 5
+    assert decision_level("Seguir observando") == 2
+    assert decision_level("Descartar") == 1
+    # "No decision yet" and blanks stay off the scale.
+    assert decision_level("Pendiente") is None
     assert decision_level("Sin valorar") is None
     assert decision_level(None) is None
 

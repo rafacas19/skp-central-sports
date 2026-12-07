@@ -29,17 +29,25 @@
 <div class="overview-grid">
   <div>
     {% if decisions %}
-    {# The five rating decisions make the strip; anything outside the scale (a
-       legacy /decision status, "Sin valorar") stays a plain label with its count. #}
+    {# The decisions on the scale make the strip; what has no level ("Pendiente",
+       "Sin valorar") stays a plain label with its count. #}
     {% set ns = namespace(scaled=false) %}
     {% for d in decisions %}{% if d.label | nivel_decision %}{% set ns.scaled = true %}{% endif %}{% endfor %}
+    {# One stretch per level, from A firmar to A descartar. A legacy status
+       (Avanzar, Seguir observando, Descartar) adds to the stretch of its level. #}
+    {% set strip = [] %}
+    {% for level in (5, 4, 3, 2, 1) %}
+      {% set tier = namespace(count=0, labels=[]) %}
+      {% for d in decisions %}{% if d.label | nivel_decision == level %}{% set tier.count = tier.count + d.count %}{% set _ = tier.labels.append(d.label) %}{% endif %}{% endfor %}
+      {% if tier.count %}{% set _ = strip.append({"level": level, "count": tier.count, "labels": tier.labels | join(", ")}) %}{% endif %}
+    {% endfor %}
     <section class="panel">
       <h2>Decisiones <span class="title-note">{{ totals.rated_prospects }} jugador{{ "es" if totals.rated_prospects != 1 }} valorado{{ "s" if totals.rated_prospects != 1 }}</span></h2>
       {% if ns.scaled %}
       <div class="decision-strip">
-        {% for d in decisions %}{% set level = d.label | nivel_decision %}{% if level %}
-        <a class="n{{ level }}" style="--w: {{ d.count }}" href="/dashboard/decisiones" aria-label="{{ d.label }}: {{ d.count }}">{{ d.count }}</a>
-        {% endif %}{% endfor %}
+        {% for t in strip %}
+        <a class="n{{ t.level }}" style="--w: {{ t.count }}" href="/dashboard/decisiones" aria-label="{{ t.labels }}: {{ t.count }}">{{ t.count }}</a>
+        {% endfor %}
       </div>
       {% endif %}
       <div class="decision-legend">

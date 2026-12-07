@@ -24,6 +24,11 @@
     <a href="{{ href }}" {% if label == ns.section %}class="active" aria-current="page"{% endif %}>{{ label }}</a>
     {% endfor %}
   </nav>
+  {# Players by name or team: the search the players list already has. #}
+  <form class="topbar-search" method="get" action="/dashboard/jugadores" role="search">
+    {{ icon("search") }}
+    <input type="search" name="q" placeholder="Buscar jugador o equipo" aria-label="Buscar jugador o equipo">
+  </form>
   {% if user %}<a class="topbar-user" href="/dashboard/cuenta/contrasena" title="Mi cuenta"><span class="user-initial" aria-hidden="true">{{ user.display_name[:1] | upper }}</span><span class="user-text">{{ user.display_name }}<small>{{ role_label }}</small></span></a>{% endif %}
   <form class="logout" method="post" action="/dashboard/logout">
     <input type="hidden" name="{{ csrf_field }}" value="{{ csrf }}">
