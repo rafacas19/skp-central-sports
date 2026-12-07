@@ -507,7 +507,13 @@ async def player_page(request: Request, prospect_id: int, background_tasks: Back
         )
     summary = await summaries.get_or_refresh(prospect_id, background_tasks)
     chart = charts.rating_chart(data["rating_history"])
-    return _render(request, "player_detail.html", {**data, "summary": summary, "chart": chart})
+    # Imported here: profile_report itself imports this module.
+    from .profile_report import section_averages
+
+    return _render(request, "player_detail.html", {
+        **data, "summary": summary, "chart": chart,
+        "section_averages": await section_averages(prospect_id),
+    })
 
 
 @router.get(

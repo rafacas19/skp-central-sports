@@ -575,6 +575,13 @@ button.primary.danger { box-shadow: none; }
 .evo-date { text-anchor: middle; }
 .evo-tick { text-anchor: end; }
 
+/* Average per section of the profile: name, bar, figure. */
+.section-bars { display: flex; flex-direction: column; gap: var(--p-e3); }
+.section-bar { display: grid; grid-template-columns: 96px minmax(0, 1fr) auto; align-items: center; gap: var(--p-e3); }
+.section-bar-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.section-bar-rail { display: block; height: 10px; border-radius: 5px; background: var(--p-riel); overflow: hidden; }
+.section-bar-rail i { display: block; width: var(--w); height: 100%; border-radius: 5px; background: var(--c); }
+
 /* Facts, two to a row. */
 .facts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 var(--p-e5); margin: 0; }
 .facts > div { padding: 6px 0; border-bottom: 1px solid var(--p-linea); font-weight: 600; min-width: 0; overflow-wrap: anywhere; }

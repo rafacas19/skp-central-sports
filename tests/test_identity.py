@@ -67,3 +67,34 @@ def test_rating_chart_places_points_left_to_right_and_best_on_top():
     # Every point stays inside the canvas, and the band of its level is drawn.
     assert all(0 <= y <= chart["height"] for y in ys)
     assert {5, 4, 2} <= {b["level"] for b in chart["bands"]}
+
+
+# ── "Promedio por sección" on the player page ─────────────────────────────────
+async def test_section_averages_match_the_profile_report(storage):
+    from scouting_bot.dashboard.profile_report import (
+        _evaluations, report_sheet, section_averages,
+    )
+    from scouting_bot.evaluations import save_evaluation
+    from scouting_bot.models import Prospect, Session
+    from scouting_bot.profiles import get_profile
+
+    player = await Prospect.create(
+        agent_chat_id=1, name="Jugador Prueba", normalized_name="jugador prueba",
+        team="Equipo Uno", normalized_team="equipo uno", position="Lateral izquierdo",
+    )
+    assert await section_averages(player.id) is None  # no sheet yet: no panel
+
+    profile = get_profile("lateral")
+    codes = [c.code for c in profile.criteria]
+    for n, base in enumerate((4, 2)):
+        match = await Session.create(agent_chat_id=1, home_team="Equipo Uno", away_team=f"Rival {n}")
+        scores = {code: min(5, base + (i % 2)) for i, code in enumerate(codes)}
+        await save_evaluation(match, player, profile=profile, raw_scores=scores)
+
+    data = await section_averages(player.id)
+    assert data["profile"] == profile.name and data["matches"] == 2
+    # The same figures the report prints, section by section.
+    sheet = report_sheet(player, profile, await _evaluations(player.id))
+    assert [s["average"] for s in data["sections"]] == [s["average"] for s in sheet["sections"]]
+    for s in data["sections"]:
+        assert 1 <= s["level"] <= 5 and 20 <= s["percent"] <= 100

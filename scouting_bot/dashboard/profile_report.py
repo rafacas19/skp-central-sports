@@ -27,7 +27,7 @@ from fastapi.responses import HTMLResponse, RedirectResponse
 
 from ..ai import get_provider
 from ..evaluations import match_when
-from ..models import Evaluation, Observation, ProfileReport, Prospect, ProspectPhoto
+from ..models import Evaluation, Observation, ProfileReport, Prospect, ProspectPhoto, rating_level
 from ..positions import canonical_position
 from ..profiles import Profile, average, format_average, get_profile
 from ..taxonomy import normalize_name
@@ -60,6 +60,37 @@ async def _evaluations(prospect_id: int) -> list[Evaluation]:
         .prefetch_related("session")
     )
     return sorted(rows, key=lambda e: (match_when(e.session), e.id))
+
+
+async def section_averages(prospect_id: int) -> dict | None:
+    """The player page's "Promedio por sección": for the profile he was scored
+    on most recently, each section's average over every match scored on that
+    profile — the same scores, default profile and rounding as the report
+    (`report_sheet`), so the page and the PDF can never disagree. None when he
+    has no sheet scored on a profile."""
+    evaluations = await _evaluations(prospect_id)
+    if not evaluations:
+        return None
+    key = evaluations[-1].profile  # latest first: the report's default profile
+    profile = get_profile(key)
+    if profile is None:
+        return None
+    sheets = [e for e in evaluations if e.profile == key]
+    sections = []
+    for s in profile.sections:
+        scores = [e.scores.get(c.code) for e in sheets for c in s.criteria]
+        mean = average([v for v in scores if v is not None])
+        if mean is None:
+            continue
+        sections.append({
+            "title": s.short,
+            "average": format_average(mean),
+            "level": rating_level(mean),
+            "percent": round(float(mean) / 5 * 100, 1),
+        })
+    if not sections:
+        return None
+    return {"profile": profile.name, "matches": len(sheets), "sections": sections}
 
 
 def _opponent(prospect: Prospect, e: Evaluation) -> str:

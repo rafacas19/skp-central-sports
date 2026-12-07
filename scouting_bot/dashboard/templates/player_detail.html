@@ -71,6 +71,21 @@
     </section>
     {% endif %}
 
+    {% if section_averages %}
+    <section class="panel">
+      <h2>Promedio por sección <span class="title-note">perfil {{ section_averages.profile }} · {{ section_averages.matches }} partido{{ "s" if section_averages.matches != 1 }}</span></h2>
+      <div class="section-bars">
+        {% for s in section_averages.sections %}
+        <div class="section-bar n{{ s.level }}">
+          <span class="section-bar-name">{{ s.title }}</span>
+          <span class="section-bar-rail" aria-hidden="true"><i style="--w: {{ s.percent }}%"></i></span>
+          <span class="score small">{{ s.average }}</span>
+        </div>
+        {% endfor %}
+      </div>
+    </section>
+    {% endif %}
+
     {% if rating_history %}
     <section class="panel">
       <h2>Historial de valoraciones</h2>
