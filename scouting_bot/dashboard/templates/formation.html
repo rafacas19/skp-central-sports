@@ -17,7 +17,7 @@
       <label class="formation-card">
         <input type="radio" name="{{ s.side }}-f" value="{{ c.name }}" {% if c.selected %}checked{% endif %}>
         <span class="mini-pitch" aria-hidden="true">
-          {% for x, y in c.dots %}<i style="left: {{ x }}%; top: {{ (y - 50) * 2 }}%"></i>{% endfor %}
+          {% for x, y in c.dots %}<i style="--x: {{ x }}; --y: {{ (y - 50) * 2 }}"></i>{% endfor %}
         </span>
         <span class="formation-name">{{ c.name }}</span>
       </label>

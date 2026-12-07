@@ -47,7 +47,7 @@ POPPINS = ("--p-t-campo", "--p-t-titulo", "--p-t-base", "--p-t-sec", "--p-t-min"
 ESCALA = ("--p-n1", "--p-n2", "--p-n3", "--p-n4", "--p-n5")
 RUTAS = ["/dashboard", "/dashboard/partidos", "/dashboard/jugadores", "/dashboard/selecciones",
          "/dashboard/decisiones", "/dashboard/usuarios", "/dashboard/cuenta/contrasena"]
-SALTAR = re.compile(r"(logout|salir|cerrar-sesion|/foto/|/static/|\.pdf|pdf$|descargar|exportar|\.xlsx|\.csv|/docs|/openapi)", re.I)
+SALTAR = re.compile(r"(logout|salir|cerrar-sesion|/foto/|/static/|\.pdf|pdf$|descargar|exportar|/excel$|\.xlsx|\.csv|/docs|/openapi)", re.I)
 
 
 def leer_tokens(ruta):

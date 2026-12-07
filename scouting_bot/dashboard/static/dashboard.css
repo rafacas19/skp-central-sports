@@ -281,6 +281,8 @@ h1 {
   overflow-wrap: anywhere;
 }
 @media (min-width: 720px) { h1 { font-size: var(--p-t-pantalla); } }
+/* A bare title (no header row, no supporting line) keeps its distance from what follows. */
+main > h1:not(:has(+ p.muted)) { margin-bottom: var(--p-e4); }
 h2, h3 {
   margin: 0 0 var(--p-e3);
   font-size: var(--p-t-titulo); font-weight: 600; line-height: 1.4;
@@ -308,6 +310,8 @@ main > p:has(> .back:only-child) { margin: 0; }
 .page-head > div:first-child { min-width: 0; }
 .page-sub, .page-head + p.muted, h1 + p.muted { margin: var(--p-e1) 0 0; font-size: var(--p-t-base); color: var(--p-texto-2); }
 .page-head + p.muted, h1 + p.muted { margin: 0 0 var(--p-e4); }
+.page-flag { margin: 0 0 var(--p-e2); }
+.page-sub:has(> .chip:only-child) { margin-top: var(--p-e2); }
 .page-actions, .page-head .chips { display: flex; flex-wrap: wrap; gap: var(--p-e2); }
 .tier-count {
   display: inline-block; vertical-align: middle;
@@ -398,9 +402,13 @@ button.primary.danger { box-shadow: none; }
   font-size: var(--p-t-min); font-weight: 600; line-height: 1.5;
   padding: 2px var(--p-e2); border-radius: var(--p-r-sm); white-space: nowrap;
 }
+.badge, .badge.sub, .badge.single { background: var(--p-etiqueta); color: var(--p-texto-2); }
+.badge.on { background: var(--p-suave); color: var(--p-navy); }
 .badge.live { background: var(--p-peligro); color: var(--p-blanco); font-weight: 700; padding: var(--p-e1) 10px; }
 .badge.live::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--p-blanco); }
-.badge.sub, .badge.single { background: var(--p-etiqueta); color: var(--p-texto-2); }
+/* Labels always read in the text face, also inside a screen title. */
+.chip, .badge, .pos-badge, .tier-count, .decision { text-transform: none; letter-spacing: 0; }
+.chip, .badge, .pos-badge, .decision { font-family: var(--p-font-texto); }
 /* A run of facts separated by middle dots. */
 .dots > * + *::before { content: "·"; margin: 0 5px; }
 
@@ -645,7 +653,7 @@ th, td { padding: var(--p-e3) var(--p-e4); border-bottom: 1px solid var(--p-line
 .panel th:first-child, .panel td:first-child, main > section th:first-child, main > section td:first-child { padding-left: 0; }
 .panel th:last-child, .panel td:last-child, main > section th:last-child, main > section td:last-child { padding-right: 0; }
 th { font-size: var(--p-t-sec); font-weight: 600; color: var(--p-texto-2); white-space: nowrap; }
-tr:last-child td { border-bottom: none; }
+:where(tr:last-child) td { border-bottom: none; }
 td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
 td.rating { white-space: nowrap; }
 .table-scroll { overflow-x: auto; }
@@ -720,12 +728,15 @@ input:focus-visible, select:focus-visible, textarea:focus-visible { border-color
 .field-error::before { content: "⚠ "; }
 label:has(.field-error) > input, label:has(.field-error) > select, label:has(.field-error) > textarea { border-color: var(--p-peligro); }
 .form-actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--p-e2); }
+.form > label + .form-actions, .form > .form-grid + .form-actions, .form > .field-error + .form-actions, .form > .callout + .form-actions { margin-top: var(--p-e4); }
 @media (max-width: 719px) { .form-grid { grid-template-columns: 1fr; } }
 
 .inline-form { display: flex; flex-wrap: wrap; align-items: flex-end; gap: var(--p-e3) var(--p-e4); margin: var(--p-e3) 0 0; }
 .inline-form label { flex: 1 1 220px; }
+main > .inline-form { margin: 0 0 var(--p-e4); }
+.photo-upload { max-width: 960px; }
 .inline-row { display: flex; gap: var(--p-e2); align-items: center; margin: 0; }
-.squad-actions { display: flex; align-items: center; gap: var(--p-e3); margin: var(--p-e4) 0; }
+.squad-actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--p-e3); margin: var(--p-e4) 0; }
 .user-actions { display: flex; flex-wrap: wrap; gap: var(--p-e2); }
 .user-actions form { margin: 0; }
 
@@ -1017,7 +1028,9 @@ label:has(.field-error) > input, label:has(.field-error) > select, label:has(.fi
 .roster li { display: flex; align-items: center; justify-content: space-between; gap: var(--p-e3); padding: var(--p-e3) 0; border-bottom: 1px solid var(--p-linea); }
 .roster li:last-child { border-bottom: none; }
 .roster .who { font-weight: 600; }
+.roster .score, .timeline .who .score, .merge-list .score, .meta .score { margin-left: var(--p-e2); vertical-align: middle; }
 .lineup-formation { margin: 0 0 var(--p-e3); }
+.lineup-table { border: none; border-radius: 0; margin: 0; }
 .lineup-table td { padding: var(--p-e1) 6px; }
 .lineup-table td:first-child { width: 34%; font-size: var(--p-t-sec); }
 .lineup-table td:nth-child(2) { width: 76px; }
@@ -1048,7 +1061,7 @@ label:has(.field-error) > input, label:has(.field-error) > select, label:has(.fi
   background: repeating-linear-gradient(180deg, var(--p-cancha-a) 0 14.28%, var(--p-cancha-b) 14.28% 28.57%);
 }
 .mini-pitch i {
-  position: absolute; width: 10px; height: 10px; border-radius: 50%;
+  position: absolute; left: calc(var(--x) * 1%); top: calc(var(--y) * 1%); width: 10px; height: 10px; border-radius: 50%;
   background: var(--shirt, var(--p-navy)); border: 1px solid var(--p-aro-claro); transform: translate(-50%, -50%);
 }
 .formation-home .mini-pitch i { background: var(--shirt, var(--p-blanco)); }
@@ -1150,3 +1163,18 @@ label:has(.field-error) > input, label:has(.field-error) > select, label:has(.fi
   .filters .clear, .lineup-formation a { display: inline-flex; align-items: center; min-height: 44px; }
   .timeline .who a { display: inline-block; padding: var(--p-e3) 0; margin: calc(-1 * var(--p-e3)) 0; }
 }
+
+/* ── Profile report on screen ──
+   The sheet is the PDF format Central already uses (profile_report.css): the
+   panel's own heading, table and link rules must not reach inside it.
+   `:where` keeps these resets weaker than every rule of the sheet itself. */
+.pr-controls { margin-bottom: var(--p-e4); }
+.pr-generate { display: flex; flex-wrap: wrap; align-items: center; gap: var(--p-e3); margin: 0 0 var(--p-e3); }
+:where(.pr-sheet) h1, :where(.pr-sheet) h2, :where(.pr-sheet) h3 {
+  margin: 0; font-family: inherit; font-weight: 700; line-height: inherit;
+  text-transform: none; letter-spacing: 0; overflow-wrap: normal;
+}
+:where(.pr-sheet) p { margin: 0; }
+main :where(.pr-sheet) a { font-weight: inherit; }
+:where(.pr-sheet) table { margin: 0; border: none; border-radius: 0; background: none; }
+:where(.pr-sheet) th, :where(.pr-sheet) td { white-space: normal; }

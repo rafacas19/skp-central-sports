@@ -21,7 +21,8 @@
 {% if groups %}
 {% for g in groups %}
 <section class="tier">
-  <h2 class="tier-head">{{ g.label }} <span class="tier-count">{{ g.count }}</span></h2>
+  {% set gl = g.label | nivel_decision %}
+  <h2 class="tier-head"><span class="decision{% if gl %} n{{ gl }}{% endif %}">{{ g.label }}</span> <span class="tier-count">{{ g.count }}</span></h2>
   {% for block in g.positions %}
   <h3 class="position-head">{{ block.category }}</h3>
   <div class="player-cards">

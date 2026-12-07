@@ -285,7 +285,7 @@ async def test_match_detail(client, dashboard_auth):
     # Timeline: chronological, with minutes, rating chip and substitution badge.
     assert text.index("Gran juego aéreo") < text.index("Lento en el repliegue")
     assert "12&#39;" in text or "12'" in text
-    assert "5 / 5" in text
+    assert '<span class="score small n5">5</span>' in text
     assert "Cambio" in text and "Rodríguez" in text
 
     # Team notes live in their own section, not the timeline.
@@ -333,7 +333,7 @@ async def test_players_list(client, dashboard_auth):
     assert "Ocampo" in text
     assert "Sin identificar (dorsal 7)" in text  # temp prospect is never dropped
     assert "Delantero" in text
-    assert "5 / 5" in text
+    assert '<span class="n5">5</span>' in text
     assert "A firmar" in text and "A seguir" in text
 
     # Sorted best-rated first, temps last.

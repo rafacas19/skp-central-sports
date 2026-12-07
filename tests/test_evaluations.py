@@ -293,7 +293,7 @@ async def test_evaluated_player_shows_his_rating_on_the_match_page(client):
     match, player = await _match(), await _player()
     await save_evaluation(match, player, profile=get_profile("lateral"), raw_scores={"1.1": 4, "1.2": 3})
     page = await client.get(f"/dashboard/partidos/{match.id}")
-    assert "Ver evaluación" in page.text and "3,5 / 5" in page.text
+    assert "Ver evaluación" in page.text and '<span class="score small n4">3,5</span>' in page.text
 
 
 async def test_deleting_a_sheet_removes_its_observation(client):

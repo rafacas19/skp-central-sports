@@ -65,10 +65,10 @@
       <td data-label="Estado">
         {% if not u.active %}<span class="badge">Desactivado</span>
         {% elif u.pending %}<span class="badge single">Pendiente de contraseña</span>
-        {% else %}<span class="badge live">Activo</span>{% endif %}
+        {% else %}<span class="badge on">Activo</span>{% endif %}
       </td>
       <td data-label="Último acceso">{{ u.last_login | fecha if u.last_login else "—" }}</td>
-      <td data-label="" class="user-actions">
+      <td data-label=""><div class="user-actions">
         <form method="post" action="/dashboard/usuarios/{{ u.id }}/restablecer">
           <input type="hidden" name="{{ csrf_field }}" value="{{ csrf }}">
           <button type="submit" class="chip-button">Restablecer contraseña</button>
@@ -80,12 +80,13 @@
           <button type="submit" class="chip-button">{{ "Desactivar" if u.active else "Activar" }}</button>
         </form>
         {% endif %}
-      </td>
+      </div></td>
     </tr>
     {% endfor %}
   </tbody>
 </table>
 
+<section>
 <h2>Nuevo usuario</h2>
 <form method="post" action="/dashboard/usuarios" class="form">
   <input type="hidden" name="{{ csrf_field }}" value="{{ csrf }}">
@@ -108,4 +109,5 @@
   </div>
   <div class="form-actions"><button type="submit" class="primary">Crear usuario</button></div>
 </form>
+</section>
 {% endblock %}

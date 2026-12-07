@@ -6,8 +6,8 @@
     {{ p.team or "sin equipo" }}{% if p.position %} · {{ p.position }}{% endif %}
     · {{ p.matches }} partido{{ "s" if p.matches != 1 }}
     · {{ p.observations }} {{ "observaciones" if p.observations != 1 else "observación" }}
-    {% if p.rating is not none %} · {{ p.rating | valoracion }} / 5{% endif %}
-  </span>
+    </span>
+  {% if p.rating is not none %}<span class="score small n{{ p.rating | nivel }}">{{ p.rating | valoracion }}</span>{% endif %}
 {% endmacro %}
 {% block content %}
 <p><a class="back" href="/dashboard/jugadores/{{ keep.id }}">← {{ keep.name }}</a></p>
