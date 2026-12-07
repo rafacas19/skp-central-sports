@@ -27,7 +27,7 @@
   <div class="callout warn"><p>No se pudo generar el texto ahora mismo. Puedes escribirlo tú en «Editar texto» o intentarlo más tarde.</p></div>
   {% endif %}
   {% if text.refreshing %}
-  <p class="muted">Hay evaluaciones nuevas — el texto se está actualizando; recarga en un momento.</p>
+  <p class="muted">Hay evaluaciones nuevas. El texto se está actualizando, recarga en un momento.</p>
   {% elif text.stale and text.edited and can_write %}
   <div class="callout warn">
     <p><strong>Hay evaluaciones nuevas.</strong> El texto lo editaste tú, así que no se ha tocado.</p>

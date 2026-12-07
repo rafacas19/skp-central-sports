@@ -4,7 +4,7 @@
 {% block title %}Decisiones — Panel de Scouting{% endblock %}
 {% block content %}
 <h1>Decisiones</h1>
-<p class="muted">Jugadores agrupados por decisión — la decisión sale de la última valoración (1–5), salvo que se haya fijado a mano.</p>
+<p class="muted">Jugadores agrupados por decisión. La decisión sale de la última valoración (1 a 5), salvo que se haya fijado a mano.</p>
 
 {% set fns = namespace(n=0) %}{% for k, v in filters.items() %}{% if k not in ("any", "orden") and v %}{% set fns.n = fns.n + 1 %}{% endif %}{% endfor %}
 <details class="filters-box" data-filters {% if fns.n %}open{% endif %}>

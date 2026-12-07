@@ -221,15 +221,27 @@ img { max-width: 100%; }
   .user-text small { font-size: var(--p-t-sec); }
   .topbar .logout { display: block; margin: 0; }
 }
+/* From 1024px the bar's contents line up with the page below: the logo on
+   the left edge of the content and Salir on its right edge (main is at most
+   1320px wide with --p-e7 inside), as in the approved screens. */
+@media (min-width: 1024px) {
+  .topbar {
+    padding-left: max(var(--p-e7), env(safe-area-inset-left), calc((100% - 1320px) / 2 + var(--p-e7)));
+    padding-right: max(var(--p-e7), env(safe-area-inset-right), calc((100% - 1320px) / 2 + var(--p-e7)));
+  }
+}
 @media (min-width: 720px) and (max-width: 1023px) {
   .topbar { gap: var(--p-e3); padding-left: var(--p-e4); padding-right: var(--p-e4); }
   .nav-inline a { padding: 7px 10px; }
 }
-/* Search players by name or team, where the bar has room for it. */
-@media (min-width: 1200px) {
+/* Search players by name or team, where the bar has room for it. The bar
+   keeps to the content width (1264px at most), so the user shows as the
+   initial alone, as in the approved screens; the name and role are on the
+   account page the initial opens. */
+@media (min-width: 1280px) {
   .topbar-search {
     display: flex; align-items: center; gap: var(--p-e2);
-    width: 290px; height: 38px; padding: 0 var(--p-e3); margin: 0;
+    flex: 0 1 290px; min-width: 0; height: 38px; padding: 0 var(--p-e3); margin: 0;
     background: var(--p-blanco); border: 1px solid var(--p-borde); border-radius: var(--p-r-md);
     color: var(--p-texto-2);
   }
@@ -239,7 +251,6 @@ img { max-width: 100%; }
     background: none; font-size: var(--p-t-base); color: var(--p-texto);
   }
   .topbar-search input:focus-visible { box-shadow: none; }
-  .user-text { display: flex; }
 }
 
 /* ── Match bar (pitch and score sheet) ── */
@@ -409,8 +420,15 @@ button.primary.danger { box-shadow: none; }
 /* Labels always read in the text face, also inside a screen title. */
 .chip, .badge, .pos-badge, .tier-count, .decision { text-transform: none; letter-spacing: 0; }
 .chip, .badge, .pos-badge, .decision { font-family: var(--p-font-texto); }
-/* A run of facts separated by middle dots. */
-.dots > * + *::before { content: "·"; margin: 0 5px; }
+/* A run of facts separated by middle dots. The dot closes the fact before it,
+   so when the run wraps it ends the line ("19 años ·") instead of opening the
+   next one, and each fact moves to the next line whole (a long one is cut
+   with an ellipsis rather than split across two lines). */
+.dots > * {
+  display: inline-block; max-width: 100%; vertical-align: bottom;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.dots > :not(:last-child)::after { content: "·"; margin: 0 5px; }
 
 /* ── The rating ── */
 .score, .sheet-rating, td.rating > span, .rating-box {
@@ -488,7 +506,11 @@ button.primary.danger { box-shadow: none; }
   .overview-grid > aside { display: contents; }
   .overview-grid .live-box { order: -1; margin: 0; }
 }
-@media (min-width: 1024px) { .overview-grid { grid-template-columns: minmax(0, 1fr) 340px; } }
+@media (min-width: 1024px) {
+  .overview-grid { grid-template-columns: minmax(0, 1fr) 340px; }
+  /* The fourth figure sits over the right-hand column, edge to edge. */
+  .stat-strip { grid-template-columns: repeat(3, minmax(0, 1fr)) 340px; }
+}
 
 .decision-strip { display: flex; gap: 2px; height: 30px; border-radius: var(--p-r-md); overflow: hidden; }
 .decision-strip a, main .decision-strip a {
@@ -655,7 +677,7 @@ th, td { padding: var(--p-e3) var(--p-e4); border-bottom: 1px solid var(--p-line
 th { font-size: var(--p-t-sec); font-weight: 600; color: var(--p-texto-2); white-space: nowrap; }
 :where(tr:last-child) td { border-bottom: none; }
 td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
-td.rating { white-space: nowrap; }
+td.rating { white-space: nowrap; height: 28px; }
 .table-scroll { overflow-x: auto; }
 
 /* ── Filters ── */
@@ -782,7 +804,7 @@ main > .inline-form { margin: 0 0 var(--p-e4); }
 
 /* ── Pitch ── */
 .screen-pitch main, .screen-sheet main { max-width: 640px; }
-.screen-pitch main { padding: var(--p-e3) var(--p-e3) max(var(--p-e4), env(safe-area-inset-bottom)); }
+.screen-pitch main { padding: var(--p-e3) var(--p-e3) max(var(--p-e4), env(safe-area-inset-bottom)); overflow-x: clip; }
 .pitch {
   --pitch-h: calc(100vh - 52px - 24px);
   --pitch-h: calc(100dvh - 52px - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 24px);
@@ -790,7 +812,10 @@ main > .inline-form { margin: 0 0 var(--p-e4); }
   width: min(100%, calc(var(--pitch-h) * 68 / 105));
   margin: 0 auto;
   aspect-ratio: 68 / 105;
-  overflow: hidden;
+  /* Visible, so the rating of a player on the right touchline shows whole,
+     a few pixels over the edge, instead of being cut by it. The page itself
+     clips sideways (below), so it never scrolls. */
+  overflow: visible;
   background: repeating-linear-gradient(180deg, var(--p-cancha-a) 0 47px, var(--p-cancha-b) 47px 94px);
   border: 1px solid var(--p-cancha-borde);
   border-radius: var(--p-r-xl);
@@ -808,7 +833,9 @@ main > .inline-form { margin: 0 0 var(--p-e4); }
 .pitch-goal.top { top: 0; border-top: none !important; }
 .pitch-goal.bottom { bottom: 0; border-bottom: none !important; }
 .pitch-team {
-  position: absolute; left: var(--p-e4); max-width: 60%; z-index: 1;
+  position: absolute; left: var(--p-e4); z-index: 1;
+  /* Stops short of the goalkeeper's circle (32px) at the middle of the goal. */
+  max-width: calc(50% - 16px - var(--p-e4) - var(--p-e1));
   overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
   font-size: var(--p-t-min); font-weight: 700; line-height: 1.5;
   color: var(--p-texto-2); text-transform: uppercase;
@@ -822,7 +849,7 @@ main > .inline-form { margin: 0 0 var(--p-e4); }
 .token, button.token, main a.token {
   position: absolute; left: calc(var(--x) * 1%); top: calc(var(--y) * 1%);
   transform: translate(-50%, -50%);
-  width: 86px; min-height: 52px; padding: 2px 0 0;
+  width: min(86px, 24%); min-height: 52px; padding: 2px 0 0;
   display: flex; flex-direction: column; align-items: center;
   border: none; background: none; border-radius: var(--p-r-md);
   font-weight: 400; text-decoration: none; cursor: pointer;
@@ -846,7 +873,7 @@ main > .inline-form { margin: 0 0 var(--p-e4); }
   border: 2px dashed var(--p-punteado); box-shadow: none;
 }
 .token-name {
-  max-width: 86px; margin-top: 2px;
+  max-width: 100%; margin-top: 2px;
   font-size: var(--p-t-sec); font-weight: 600; line-height: 1.2;
   color: var(--p-navy); text-align: center;
   text-shadow: 0 0 2px var(--p-blanco), 0 0 2px var(--p-blanco), 0 0 3px var(--p-blanco);
@@ -854,7 +881,7 @@ main > .inline-form { margin: 0 0 var(--p-e4); }
 }
 .token.unnamed .token-name, .token.empty .token-name { color: var(--p-texto-2); }
 .token-rating {
-  position: absolute; top: -2px; left: calc(50% + 12px);
+  position: absolute; top: 2px; left: calc(50% + 12px);
   min-width: 24px; padding: 0 var(--p-e1);
   background: var(--p-blanco); color: var(--p-navy);
   border: 1px solid var(--p-borde); border-radius: var(--p-r-sm);
@@ -945,7 +972,7 @@ main > .inline-form { margin: 0 0 var(--p-e4); }
 
 .form fieldset.sheet-body { border: 0; padding: 0; margin: 0; min-width: 0; background: none; border-radius: 0; }
 .sheet-tabs {
-  position: sticky; top: calc(52px + env(safe-area-inset-top) + var(--p-e2)); z-index: 20;
+  position: sticky; top: calc(52px + env(safe-area-inset-top)); z-index: 20;
   display: flex; gap: 2px; padding: var(--p-e1); margin: 0 0 var(--p-e3);
   overflow-x: auto; scrollbar-width: none;
   background: var(--p-selector); border-radius: var(--p-r-lg);
@@ -968,6 +995,11 @@ main > .inline-form { margin: 0 0 var(--p-e4); }
 .sheet-section {
   margin: 0 0 var(--p-e4); padding: var(--p-e4);
   background: var(--p-blanco); border: 1px solid var(--p-linea); border-radius: var(--p-r-xl);
+}
+/* Opening a section from the address (#sec-2) lands it below the match bar
+   and the sticky tabs (48 px tall plus their padding), not under them. */
+.sheet.is-tabbed .sheet-section {
+  scroll-margin-top: calc(52px + env(safe-area-inset-top) + 48px + 2 * var(--p-e1) + var(--p-e3));
 }
 .sheet-section-title {
   display: flex; justify-content: space-between; align-items: center; gap: var(--p-e3);
@@ -1034,6 +1066,15 @@ main > .inline-form { margin: 0 0 var(--p-e4); }
 .lineup-table td { padding: var(--p-e1) 6px; }
 .lineup-table td:first-child { width: 34%; font-size: var(--p-t-sec); }
 .lineup-table td:nth-child(2) { width: 76px; }
+/* On a phone the name gets the room: the role column narrows (its text wraps)
+   and the dorsal takes two or three digits. The table keeps its own layout,
+   not the scrolling block other tables become on a phone. */
+@media (max-width: 719px) {
+  main table.lineup-table:not(.stack):not(.stack-wide) { display: table; width: 100%; table-layout: fixed; overflow: visible; }
+  .lineup-table th:first-child, .lineup-table td:first-child { width: 26%; }
+  .lineup-table td:first-child { font-size: var(--p-t-min); }
+  .lineup-table th:nth-child(2), .lineup-table td:nth-child(2) { width: 64px; }
+}
 .lineup-bench-head { font-size: var(--p-t-min); font-weight: 700; text-transform: uppercase; color: var(--p-navy); }
 .steps { display: flex; align-items: center; gap: var(--p-e2); margin: 0 0 var(--p-e4); padding: 0; counter-reset: paso; font-size: var(--p-t-sec); }
 .steps span { display: inline-flex; align-items: center; gap: var(--p-e2); color: var(--p-texto-2); counter-increment: paso; white-space: nowrap; }

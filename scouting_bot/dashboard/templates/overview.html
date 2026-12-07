@@ -36,13 +36,17 @@
     {# One stretch per level, from A firmar to A descartar. A legacy status
        (Avanzar, Seguir observando, Descartar) adds to the stretch of its level. #}
     {% set strip = [] %}
+    {% set sum = namespace(count=0) %}
     {% for level in (5, 4, 3, 2, 1) %}
       {% set tier = namespace(count=0, labels=[]) %}
       {% for d in decisions %}{% if d.label | nivel_decision == level %}{% set tier.count = tier.count + d.count %}{% set _ = tier.labels.append(d.label) %}{% endif %}{% endfor %}
-      {% if tier.count %}{% set _ = strip.append({"level": level, "count": tier.count, "labels": tier.labels | join(", ")}) %}{% endif %}
+      {% if tier.count %}{% set _ = strip.append({"level": level, "count": tier.count, "labels": tier.labels | join(", "), "legend": tier.labels | join(" y ")}) %}{% set sum.count = sum.count + tier.count %}{% endif %}
     {% endfor %}
+    {# The note counts what the strip shows: the rated players plus anyone
+       placed on the scale by a legacy status, so the two always agree. #}
+    {% set noun = "valorado" if sum.count == totals.rated_prospects else "con decisión" %}
     <section class="panel">
-      <h2>Decisiones <span class="title-note">{{ totals.rated_prospects }} jugador{{ "es" if totals.rated_prospects != 1 }} valorado{{ "s" if totals.rated_prospects != 1 }}</span></h2>
+      <h2>Decisiones <span class="title-note">{{ sum.count }} jugador{{ "es" if sum.count != 1 }} {% if noun == "valorado" %}valorado{{ "s" if sum.count != 1 }}{% else %}{{ noun }}{% endif %}</span></h2>
       {% if ns.scaled %}
       <div class="decision-strip">
         {% for t in strip %}
@@ -50,11 +54,13 @@
         {% endfor %}
       </div>
       {% endif %}
+      {# One entry per colour, as the strip has one stretch per level: a legacy
+         status shares the entry of its level ("A firmar y Avanzar"). #}
       <div class="decision-legend">
-        {% for d in decisions %}{% set level = d.label | nivel_decision %}
-        {% if level %}<span class="decision n{{ level }}">{{ d.label }}</span>
-        {% else %}<a class="chip" href="/dashboard/decisiones">{{ d.label }} <strong>{{ d.count }}</strong></a>{% endif %}
+        {% for t in strip %}<span class="decision n{{ t.level }}">{{ t.legend }}</span>
         {% endfor %}
+        {% for d in decisions %}{% if not d.label | nivel_decision %}<a class="chip" href="/dashboard/decisiones">{{ d.label }} <strong>{{ d.count }}</strong></a>
+        {% endif %}{% endfor %}
       </div>
     </section>
     {% endif %}

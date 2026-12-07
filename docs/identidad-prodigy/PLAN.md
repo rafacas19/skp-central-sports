@@ -80,3 +80,23 @@ Estado al 7-dic-2026: fases 1 a 5 hechas. Rafael pidió terminar la fase 4 antes
 - `users.html`, estado. "Activo" usaba la etiqueta roja de En vivo. Ahora es una etiqueta neutra azul claro, porque el rojo queda solo para En vivo, errores y borrar.
 - `_player_form.html`. Las opciones de Valoración se leen con coma (4,86 / 5). El valor que se envía no cambia.
 - Aviso de contraste. El chequeo avisa (no reprueba) contraste 3,91 en el texto blanco sobre `--p-n1`, en cualquier nota de nivel 1. Es el color del token aprobado.
+
+## Revisión de SKIP (7-dic-2026)
+
+SKIP revisó el piloto completo contra las cuatro pantallas aprobadas, con el director de diseño y el auditor de UX, sobre una base local con datos ficticios. Lo que se corrigió en la rama `fix/revision-identidad-skip` es esto.
+
+- `formations.py`, cancha. Entre el arquero y su defensa quedaban 42 px a 390 de ancho, y la nota del arquero tapaba los nombres de los centrales. La línea de defensa sube 2,5 puntos y el espacio sale del hueco entre el medio y el ataque. El arquero, los delanteros y la mitad de la cancha no se mueven. La prueba `test_the_back_line_leaves_room_for_the_goalkeeper` lo cuida en todas las formaciones.
+- `pitch.html` y `dashboard.css`, cancha. La nota arranca a la altura del borde del círculo, como en la maqueta, la ficha no pasa del 24 % del ancho, la nota de un jugador pegado a la banda derecha se asoma sobre el borde en lugar de cortarse, y el nombre del equipo de arriba se corta antes del arquero.
+- `scoring.js`, puntuar. La página abría desplazada hacia abajo y escondía el nombre y la nota del jugador, porque el `#sec-1` se escribía mientras cargaba. Ahora la dirección cambia solo cuando la persona pasa de sección, las pestañas se pegan a la barra sin dejar franja y cada sección deja espacio para ellas al abrirla desde la dirección.
+- `_player_card.html`, tarjeta. "solo 1 partido" reemplaza a "1 partido" en lugar de repetirlo, y ya no sale en los jugadores sin partidos.
+- `dashboard.css`, separadores. El punto cierra el dato anterior, así que al partir el renglón queda al final ("16 años ·") y no al principio, y cada dato pasa entero al renglón siguiente.
+- `overview.html`, Decisiones. Una entrada de la leyenda por color ("A firmar y Avanzar"), y el número del título es lo que suma la franja.
+- `base.html` y `dashboard.css`, barra. Desde 1.024 px el logo y Salir van en los bordes del contenido, como en la maqueta, y el usuario sale solo con su inicial. El buscador aparece desde 1.280 px.
+- `overview.html`, la cuarta cifra queda sobre la columna de la derecha. `players.html`, los encabezados numéricos van a la derecha y todas las filas miden lo mismo.
+- `player_detail.html`, el eje del gráfico de evolución va con coma y el Resumen IA va dentro de Seguimiento, como en la maqueta.
+- `lineup.html` en el celular, el nombre tiene más ancho.
+- Textos, "En vivo" también en el detalle del partido (decía "En curso"), SKIP en mayúsculas en el pie, y sin raya ni punto y coma en las ayudas.
+
+Queda para decidir, sin cambio en esta rama.
+- Las notas salen con dos decimales, uno o ninguno según el valor ("4,83", "1,5", "4"), y las maquetas muestran uno. Pasar a un decimal fijo cambia cómo se leen los empates y los bordes entre niveles, así que no se tocó.
+- El resumen muestra todos los destacados (35 en la base de prueba) y la maqueta muestra seis con el total. Mostrar menos cambia lo que Central ve hoy.
