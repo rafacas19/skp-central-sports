@@ -5,8 +5,8 @@
 {% block content %}
 <div class="login-wrap">
   <div class="login-card">
+    <img class="login-logo" src="/dashboard/static/img/prodigy-negro.png?v={{ asset_v }}" alt="Prodigy Players" width="142" height="40">
     <h1>Panel de Scouting</h1>
-    <p class="muted">Skip Central Sports</p>
     {% if error %}<p class="error" role="alert">{{ error }}</p>{% endif %}
     <form method="post" action="/dashboard/login">
       <label for="username">Usuario</label>
@@ -14,7 +14,7 @@
              autocomplete="username" autocapitalize="none" spellcheck="false" autofocus required>
       <label for="password">Contraseña</label>
       <input type="password" id="password" name="password" autocomplete="current-password" required>
-      <button type="submit">Entrar</button>
+      <button type="submit" class="primary">Entrar</button>
     </form>
     <p class="muted login-help">¿Olvidaste la contraseña? Pide a un administrador que te dé una temporal.</p>
   </div>

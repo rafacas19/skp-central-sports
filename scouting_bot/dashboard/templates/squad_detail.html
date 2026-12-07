@@ -3,9 +3,10 @@
 {% block content %}
 <p><a class="back" href="/dashboard/selecciones">← Selecciones</a></p>
 <div class="page-head">
-  <h1>{{ name }}
-    {% if category %}<span class="chip">{{ category }}</span>{% endif %}
-  </h1>
+  <div>
+    <h1>{{ name }}</h1>
+    {% if category %}<p class="page-sub"><span class="chip">{{ category }}</span></p>{% endif %}
+  </div>
   <a class="button-link primary" href="/dashboard/selecciones/{{ id }}/excel">Descargar Excel</a>
 </div>
 
@@ -23,7 +24,9 @@
       {% for p in players %}
       <tr>
         <td><a href="/dashboard/jugadores/{{ p.id }}">{{ p.cells[0] }}<span class="stack-only"> {{ p.cells[1] }}</span></a></td>
-        {% for cell in p.cells[1:] %}<td data-label="{{ columns[loop.index] | capitalize }}"{% if loop.first %} class="stack-hide"{% endif %}>{{ cell if cell not in ("", None) else "—" }}</td>{% endfor %}
+        {% for cell in p.cells[1:] %}{% set col = columns[loop.index] %}<td data-label="{{ col | capitalize }}"{% if loop.first %} class="stack-hide"{% elif col == "VALORACIÓN" %} class="num rating"{% endif %}>
+          {%- if cell in ("", None) %}—{% elif col == "VALORACIÓN" %}<span class="n{{ cell | nivel }}">{{ cell | valoracion }}</span>{% else %}{{ cell }}{% endif -%}
+        </td>{% endfor %}
         <td class="stack-actions">
           {% if can_write %}
           <form method="post" action="/dashboard/selecciones/{{ id }}/jugadores/{{ p.id }}/quitar">

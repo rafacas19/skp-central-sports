@@ -5,13 +5,16 @@
 {% block footer %}{% endblock %}
 {% block content %}
 <div class="sheet-head">
-  <h1>{% if player.number is not none %}<span class="sheet-number">{{ player.number }}</span>{% endif %}{{ "Sin identificar" if player.unnamed and player.number is not none else player.name }}</h1>
-  <span class="chip sheet-rating" data-rating {% if rating is none %}hidden{% endif %}>{{ rating | valoracion if rating is not none else "" }} / 5</span>
-  {% if profile and scored and not complete %}<span class="badge single" data-incomplete>incompleto</span>{% endif %}
+  {% if player.number is not none %}<span class="sheet-number" aria-label="Dorsal {{ player.number }}">{{ player.number }}</span>{% endif %}
+  <div class="sheet-who">
+    <h1>{{ "Sin identificar" if player.unnamed and player.number is not none else player.name }}</h1>
+    <p class="sheet-sub">
+      {% if player.team %}{{ player.team }}{% endif %}{% if player.position %} · {{ player.position }}{% endif %} · {{ match.date | fecha }}
+      {% if profile and scored and not complete %}<span class="badge single" data-incomplete>incompleto</span>{% endif %}
+    </p>
+  </div>
+  <span class="sheet-rating{% if rating is not none %} n{{ rating | nivel }}{% endif %}" data-rating {% if rating is none %}hidden{% endif %}><span data-rating-value>{{ rating | valoracion if rating is not none else "" }}</span><span class="score-max">/5</span></span>
 </div>
-<p class="muted sheet-sub">
-  {% if player.team %}{{ player.team }}{% endif %}{% if player.position %} · {{ player.position }}{% endif %} · {{ match.date | fecha }}
-</p>
 
 {% if identified %}<p class="saved-note" role="status">Jugador actualizado.</p>{% endif %}
 {% if just_saved %}<p class="saved-note" role="status">Evaluación guardada.</p>{% endif %}
@@ -57,7 +60,7 @@
 {% endif %}
 {% if can_write %}
 <details class="profile-switch">
-  <summary>Perfil: <strong>{{ profile.name if profile else "sin perfil (valoración única)" }}</strong> <span class="muted">· cambiar</span></summary>
+  <summary>Perfil <strong>{{ profile.name if profile else "sin perfil (valoración única)" }}</strong> <span class="switch-link">cambiar</span></summary>
   <form class="form inline-form" method="get" action="">
     <label>Perfil
       <select name="perfil">
@@ -105,7 +108,7 @@
   <section class="sheet-section" id="sec-{{ s.number }}" data-section aria-labelledby="sec-{{ s.number }}-title">
     <h2 class="sheet-section-title" id="sec-{{ s.number }}-title">
       <span>{{ s.number }}. {{ s.title }}</span>
-      <span class="section-avg" data-avg>{{ s.average }}/5</span>
+      <span class="section-avg{% if s.level %} n{{ s.level }}{% endif %}" data-avg><span data-avg-value>{{ s.average }}</span><span class="score-max">/5</span></span>
     </h2>
     {% for c in s.criteria %}
     <div class="criterion">
@@ -120,7 +123,7 @@
       <div class="scale" role="radiogroup" aria-label="{{ c.name }}">
         <label class="scale-clear"><input type="radio" name="s-{{ c.code }}" value="" {% if c.score is none %}checked{% endif %}><span>–<span class="sr-only"> sin puntuar</span></span></label>
         {% for n in scores_range %}
-        <label><input type="radio" name="s-{{ c.code }}" value="{{ n }}" {% if c.score == n %}checked{% endif %}><span>{{ n }}</span></label>
+        <label class="n{{ n }}"><input type="radio" name="s-{{ c.code }}" value="{{ n }}" {% if c.score == n %}checked{% endif %}><span>{{ n }}</span></label>
         {% endfor %}
       </div>
     </div>
@@ -151,7 +154,7 @@
     <div class="scale" role="radiogroup" aria-label="Valoración">
       <label class="scale-clear"><input type="radio" name="valoracion" value="" {% if rating is none %}checked{% endif %}><span>–<span class="sr-only"> sin puntuar</span></span></label>
       {% for n in scores_range %}
-      <label><input type="radio" name="valoracion" value="{{ n }}" {% if rating == n %}checked{% endif %}><span>{{ n }}</span></label>
+      <label class="n{{ n }}"><input type="radio" name="valoracion" value="{{ n }}" {% if rating == n %}checked{% endif %}><span>{{ n }}</span></label>
       {% endfor %}
     </div>
     <label class="wide sheet-note">Nota (opcional)

@@ -42,13 +42,15 @@ from ..models import (
     ProspectPhoto,
     Squad,
     SquadMember,
+    decision_level,
+    rating_level,
 )
 from ..measures import format_height, height_input
 from ..positions import ROLES
 from ..report import build_squad_workbook
 from ..storage import Storage
 from ..taxonomy import normalize_name
-from . import auth, forms, photos, queries, summaries, users
+from . import auth, charts, forms, photos, queries, summaries, users
 
 router = APIRouter(prefix="/dashboard", include_in_schema=False)
 
@@ -92,10 +94,11 @@ def _hora(value: datetime | None) -> str:
 
 
 def _valoracion(value: float | None) -> str:
-    """A 1–5 rating without a spurious trailing .0 (4.0 → «4», 4.5 → «4.5»)."""
+    """A 1–5 rating with a decimal comma and no spurious trailing ,0
+    (4.0 → «4», 4.5 → «4,5»)."""
     if value is None:
         return "—"
-    return f"{value:g}"
+    return f"{value:g}".replace(".", ",")
 
 
 def _minuto(value: int | None) -> str:
@@ -129,6 +132,8 @@ templates.env.globals["asset_v"] = str(int(time.time()))
 templates.env.filters["fecha"] = _fecha
 templates.env.filters["hora"] = _hora
 templates.env.filters["valoracion"] = _valoracion
+templates.env.filters["nivel"] = rating_level
+templates.env.filters["nivel_decision"] = decision_level
 templates.env.filters["minuto"] = _minuto
 templates.env.filters["valor"] = _valor
 templates.env.filters["estatura"] = format_height
@@ -501,7 +506,14 @@ async def player_page(request: Request, prospect_id: int, background_tasks: Back
             status_code=status.HTTP_404_NOT_FOUND,
         )
     summary = await summaries.get_or_refresh(prospect_id, background_tasks)
-    return _render(request, "player_detail.html", {**data, "summary": summary})
+    chart = charts.rating_chart(data["rating_history"])
+    # Imported here: profile_report itself imports this module.
+    from .profile_report import section_averages
+
+    return _render(request, "player_detail.html", {
+        **data, "summary": summary, "chart": chart,
+        "section_averages": await section_averages(prospect_id),
+    })
 
 
 @router.get(

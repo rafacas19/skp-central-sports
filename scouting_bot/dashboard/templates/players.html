@@ -68,8 +68,8 @@
       <td data-label="Equipo">{{ p.team or "—" }}</td>
       <td data-label="Pie">{{ p.foot | capitalize if p.foot else "—" }}</td>
       <td data-label="Valor" class="num">{{ p.market_value_usd | valor }}</td>
-      <td data-label="Valoración" class="num rating">{% if p.rating is not none %}{{ p.rating | valoracion }} / 5{% else %}—{% endif %}</td>
-      <td data-label="Decisión">{% if p.decision %}<span class="chip small">{{ p.decision }}</span>{% else %}—{% endif %}</td>
+      <td data-label="Valoración" class="num rating">{% if p.rating is not none %}<span class="n{{ p.rating | nivel }}">{{ p.rating | valoracion }}</span>{% else %}—{% endif %}</td>
+      <td data-label="Decisión">{% if p.decision %}{% set dl = p.decision | nivel_decision %}<span class="decision{% if dl %} n{{ dl }}{% endif %}">{{ p.decision }}</span>{% else %}—{% endif %}</td>
       <td data-label="Contacto">{{ p.contact_status }}{% if p.last_contact_at %}<span class="muted"> · {{ p.last_contact_at | fecha }}</span>{% endif %}</td>
       <td data-label="Partidos" class="num">{{ p.matches }}</td>
     </tr>

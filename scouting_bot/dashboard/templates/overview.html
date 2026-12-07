@@ -3,67 +3,105 @@
 {% block title %}Resumen — Panel de Scouting{% endblock %}
 {% block content %}
 <div class="page-head">
-  <h1>Jugadores destacados {% if featured_total %}<span class="tier-count">{{ featured_total }}</span>{% endif %}</h1>
+  <div>
+    <h1>Jugadores destacados {% if featured_total %}<span class="tier-count">{{ featured_total }}</span>{% endif %}</h1>
+    <p class="page-sub">Jugadores a firmar, avanzando en el proceso, o con muy buena valoración.</p>
+  </div>
+  <div class="page-actions">
+    <a class="button-link" href="/dashboard/jugadores">Ver todos los jugadores</a>
+    {% if can_write %}<a class="button-link primary" href="/dashboard/partidos/nuevo">+ Nuevo partido</a>{% endif %}
+  </div>
 </div>
-<p class="muted">Jugadores a firmar, avanzando en el proceso, o con muy buena valoración.</p>
-
-{% if featured %}
-<section class="tier">
-  <div class="player-cards">
-    {% for p in featured %}{{ player_card(p, show_decision=true) }}{% endfor %}
-  </div>
-</section>
-{% else %}
-<p class="muted">Todavía no hay jugadores destacados. Los que valores con 3 o más
-aparecerán aquí.</p>
-{% endif %}
-
-{% if decisions %}
-<section>
-  <h2>Todas las decisiones</h2>
-  <div class="chips">
-    {% for d in decisions %}
-    <a class="chip decision-{{ loop.index }}" href="/dashboard/decisiones">{{ d.label }} <strong>{{ d.count }}</strong></a>
-    {% endfor %}
-  </div>
-</section>
-{% endif %}
 
 <section class="stat-strip">
-  <div><strong>{{ totals.sessions }}</strong> partido{{ "s" if totals.sessions != 1 }}
-    {% if totals.active_sessions %}<span class="badge live">{{ totals.active_sessions }} en vivo</span>{% endif %}
+  <div class="stat"><strong>{{ totals.sessions }}</strong> <span>partido{{ "s" if totals.sessions != 1 }}</span>
+    {% if totals.active_sessions %}<small>{{ totals.active_sessions }} en vivo</small>{% endif %}
   </div>
-  <div><strong>{{ totals.prospects }}</strong> jugador{{ "es" if totals.prospects != 1 }}
-    {% if totals.temporary_prospects %}<span class="muted">({{ totals.temporary_prospects }} sin identificar)</span>{% endif %}
+  <div class="stat"><strong>{{ totals.prospects }}</strong> <span>jugador{{ "es" if totals.prospects != 1 }}</span>
+    {% if totals.temporary_prospects %}<small>{{ totals.temporary_prospects }} sin identificar</small>{% endif %}
   </div>
-  <div><strong>{{ totals.observations }}</strong> {{ "observaciones" if totals.observations != 1 else "observación" }}
-    {% if totals.team_notes %}<span class="muted">({{ totals.team_notes }} de equipo)</span>{% endif %}
+  <div class="stat"><strong>{{ totals.observations }}</strong> <span>{{ "observaciones" if totals.observations != 1 else "observación" }}</span>
+    {% if totals.team_notes %}<small>{{ totals.team_notes }} de equipo</small>{% endif %}
   </div>
-  <div><strong>{{ totals.rated_prospects }}</strong> valorado{{ "s" if totals.rated_prospects != 1 }}</div>
+  <div class="stat"><strong>{{ totals.rated_prospects }}</strong> <span>valorado{{ "s" if totals.rated_prospects != 1 }}</span></div>
 </section>
 
-<section>
-  <h2>Últimos partidos</h2>
-  {% if recent_sessions %}
-<table class="stack">
-    <thead>
-      <tr><th>Partido</th><th>Fecha</th><th>Competición</th><th>Jugadores</th><th>Obs.</th><th></th></tr>
-    </thead>
-    <tbody>
-      {% for s in recent_sessions %}
-      <tr>
-        <td><a href="/dashboard/partidos/{{ s.id }}">{{ s.home_team }} vs {{ s.away_team }}</a></td>
-        <td data-label="Fecha">{{ s.date | fecha }}</td>
-        <td data-label="Competición">{{ s.competition or "—" }}</td>
-        <td data-label="Jugadores" class="num">{{ s.players }}</td>
-        <td data-label="Observaciones" class="num">{{ s.observations }}</td>
-        <td data-label="">{% if s.is_active %}<span class="badge live">En vivo</span>{% endif %}</td>
-      </tr>
-      {% endfor %}
-    </tbody>
-  </table>
-  {% else %}
-  <p class="muted">Todavía no hay partidos registrados.</p>
-  {% endif %}
-</section>
+<div class="overview-grid">
+  <div>
+    {% if decisions %}
+    {# The decisions on the scale make the strip; what has no level ("Pendiente",
+       "Sin valorar") stays a plain label with its count. #}
+    {% set ns = namespace(scaled=false) %}
+    {% for d in decisions %}{% if d.label | nivel_decision %}{% set ns.scaled = true %}{% endif %}{% endfor %}
+    {# One stretch per level, from A firmar to A descartar. A legacy status
+       (Avanzar, Seguir observando, Descartar) adds to the stretch of its level. #}
+    {% set strip = [] %}
+    {% for level in (5, 4, 3, 2, 1) %}
+      {% set tier = namespace(count=0, labels=[]) %}
+      {% for d in decisions %}{% if d.label | nivel_decision == level %}{% set tier.count = tier.count + d.count %}{% set _ = tier.labels.append(d.label) %}{% endif %}{% endfor %}
+      {% if tier.count %}{% set _ = strip.append({"level": level, "count": tier.count, "labels": tier.labels | join(", ")}) %}{% endif %}
+    {% endfor %}
+    <section class="panel">
+      <h2>Decisiones <span class="title-note">{{ totals.rated_prospects }} jugador{{ "es" if totals.rated_prospects != 1 }} valorado{{ "s" if totals.rated_prospects != 1 }}</span></h2>
+      {% if ns.scaled %}
+      <div class="decision-strip">
+        {% for t in strip %}
+        <a class="n{{ t.level }}" style="--w: {{ t.count }}" href="/dashboard/decisiones" aria-label="{{ t.labels }}: {{ t.count }}">{{ t.count }}</a>
+        {% endfor %}
+      </div>
+      {% endif %}
+      <div class="decision-legend">
+        {% for d in decisions %}{% set level = d.label | nivel_decision %}
+        {% if level %}<span class="decision n{{ level }}">{{ d.label }}</span>
+        {% else %}<a class="chip" href="/dashboard/decisiones">{{ d.label }} <strong>{{ d.count }}</strong></a>{% endif %}
+        {% endfor %}
+      </div>
+    </section>
+    {% endif %}
+
+    {% if featured %}
+    <section class="tier">
+      <div class="player-cards">
+        {% for p in featured %}{{ player_card(p, show_decision=true) }}{% endfor %}
+      </div>
+    </section>
+    {% else %}
+    <section class="panel empty-state">
+      <p>Todavía no hay jugadores destacados. Los que valores con 3 o más
+      aparecerán aquí.</p>
+    </section>
+    {% endif %}
+  </div>
+
+  <aside>
+    {% set live = recent_sessions | selectattr("is_active") | first %}
+    {% if live %}
+    <section class="live-box">
+      <span class="badge live">En vivo</span>
+      <p class="live-box-title">{{ live.home_team }} vs {{ live.away_team }}</p>
+      <p class="live-box-meta dots">{% if live.competition %}<span>{{ live.competition }}</span>{% endif %}<span>{{ live.players }} jugador{{ "es" if live.players != 1 }}</span><span>{{ live.observations }} {{ "observaciones" if live.observations != 1 else "observación" }}</span></p>
+      <a class="button-link" href="/dashboard/partidos/{{ live.id }}/campo">Abrir la cancha</a>
+    </section>
+    {% endif %}
+
+    <section class="panel">
+      <h2>Últimos partidos</h2>
+      {% if recent_sessions %}
+      <ul class="match-rows">
+        {% for s in recent_sessions %}
+        <li>
+          <div>
+            <a href="/dashboard/partidos/{{ s.id }}">{{ s.home_team }} vs {{ s.away_team }}</a>
+            <small class="dots"><span>{{ s.date | fecha }}</span>{% if s.competition %}<span>{{ s.competition }}</span>{% endif %}</small>
+          </div>
+          <span class="obs">{% if s.is_active %}<span class="badge live">En vivo</span><br>{% endif %}{{ s.observations }} obs.</span>
+        </li>
+        {% endfor %}
+      </ul>
+      {% else %}
+      <p class="muted">Todavía no hay partidos registrados.</p>
+      {% endif %}
+    </section>
+  </aside>
+</div>
 {% endblock %}

@@ -2,8 +2,14 @@
 {% from "_player_form.html" import player_fields %}
 {% block title %}Nuevo jugador — Panel de Scouting{% endblock %}
 {% block content %}
-<p><a class="back" href="/dashboard/jugadores">← Jugadores</a></p>
-<h1>Nuevo jugador</h1>
+<a class="back" href="/dashboard/jugadores">← Jugadores</a>
+<div class="page-head">
+  <div>
+    <h1>Nuevo jugador</h1>
+    <p class="page-sub">El jugador se crea sin observaciones. Cuando el bot lo mencione por su nombre
+    en un partido, las notas se le añaden a esta misma ficha.</p>
+  </div>
+</div>
 
 {% if collision %}
 <div class="callout warn">
@@ -14,11 +20,6 @@
 {% elif errors %}
 <div class="callout warn">Revisa los campos marcados; no se creó nada todavía.</div>
 {% endif %}
-
-<p class="muted">
-  El jugador se crea sin observaciones. Cuando el bot lo mencione por su nombre
-  en un partido, las notas se le añaden a esta misma ficha.
-</p>
 
 <form method="post" action="/dashboard/jugadores/nuevo" class="form">
   <input type="hidden" name="{{ csrf_field }}" value="{{ csrf }}">

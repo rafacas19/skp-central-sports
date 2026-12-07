@@ -36,7 +36,7 @@
 {% if matches %}
 <table class="stack">
   <thead>
-    <tr><th>Partido</th><th>Fecha</th><th>Competición</th><th>Sede</th><th>Ojeador</th><th>Jugadores</th><th>Obs.</th><th></th></tr>
+    <tr><th>Partido</th><th>Fecha</th><th>Competición</th><th>Sede</th><th>Ojeador</th><th class="num">Jugadores</th><th class="num">Obs.</th><th></th></tr>
   </thead>
   <tbody>
     {% for m in matches %}
@@ -54,8 +54,11 @@
   </tbody>
 </table>
 {% elif filters.any %}
-<p class="muted">No hay partidos que coincidan con los filtros.</p>
+<div class="panel empty-state"><p>No hay partidos que coincidan con los filtros.</p></div>
 {% else %}
-<p class="muted">Todavía no hay partidos registrados.</p>
+<div class="panel empty-state">
+  <p>Todavía no hay partidos registrados.</p>
+  {% if can_write %}<a class="button-link primary" href="/dashboard/partidos/nuevo">+ Nuevo partido</a>{% endif %}
+</div>
 {% endif %}
 {% endblock %}

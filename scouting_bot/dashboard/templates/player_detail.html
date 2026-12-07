@@ -1,183 +1,262 @@
 {% extends "base.html" %}
 {% block title %}{{ player.name }} — Panel de Scouting{% endblock %}
 {% block content %}
-<p><a class="back" href="/dashboard/jugadores">← Jugadores</a></p>
-<div class="page-head">
-  <div class="profile-title">
-  {% set avatar %}{% if player.has_photo %}<img src="/dashboard/foto/{{ player.id }}" alt="Foto de {{ player.name }}">{% else %}<span>{{ player.initials }}</span>{% endif %}{% endset %}
-  {% if can_write %}
-  <a class="avatar profile-avatar" href="/dashboard/jugadores/{{ player.id }}/editar#foto" title="{{ 'Cambiar foto' if player.has_photo else 'Subir foto' }}">{{ avatar }}</a>
-  {% else %}
-  <div class="avatar profile-avatar">{{ avatar }}</div>
+{% set level = player.rating | nivel %}
+{% set decision_level = player.decision | nivel_decision %}
+<section class="panel profile-head">
+  <div class="profile-id">
+    {% set avatar %}{% if player.has_photo %}<img src="/dashboard/foto/{{ player.id }}" alt="Foto de {{ player.name }}">{% else %}<span>{{ player.initials }}</span>{% endif %}{% endset %}
+    {% if can_write %}
+    <a class="avatar profile-avatar{% if level %} n{{ level }}{% endif %}" href="/dashboard/jugadores/{{ player.id }}/editar#foto" title="{{ 'Cambiar foto' if player.has_photo else 'Subir foto' }}">{{ avatar }}</a>
+    {% else %}
+    <div class="avatar profile-avatar{% if level %} n{{ level }}{% endif %}">{{ avatar }}</div>
+    {% endif %}
+    <div class="profile-name">
+      <a class="back" href="/dashboard/jugadores">← Jugadores</a>
+      <h1>{{ player.name }}</h1>
+      <div class="chips">
+        {% if player.position %}<span class="chip">{{ player.position }}{% if player.position_abbr %} <span class="pos-badge">{{ player.position_abbr }}</span>{% endif %}</span>{% endif %}
+        {% if player.team %}<span class="chip">{{ player.team }}</span>{% endif %}
+        {% for s in squads %}<a class="chip" href="/dashboard/selecciones/{{ s.id }}">{{ s.title }}</a>{% endfor %}
+      </div>
+    </div>
+  </div>
+  {% if level or player.decision %}
+  <div class="profile-rating">
+    {% if level %}
+    <div class="ring n{{ level }}" role="img" aria-label="Valoración {{ player.rating | valoracion }} de 5">
+      <svg viewBox="0 0 120 120" aria-hidden="true" focusable="false">
+        <circle class="ring-rail" cx="60" cy="60" r="54"/>
+        <circle class="ring-arc" cx="60" cy="60" r="54" stroke-dasharray="{{ (player.rating / 5 * 339.292) | round(1) }} 339.292"/>
+      </svg>
+      <div class="ring-value" aria-hidden="true"><strong>{{ player.rating | valoracion }}</strong><span>de 5</span></div>
+    </div>
+    {% endif %}
+    <div class="profile-rating-text">
+      {% if player.decision %}<span class="decision{% if decision_level %} n{{ decision_level }}{% endif %}">{{ player.decision }}</span>{% endif %}
+      <small>{{ player.matches }} partido{{ "s" if player.matches != 1 }} · {{ player.observations }} {{ "observaciones" if player.observations != 1 else "observación" }}</small>
+    </div>
+  </div>
   {% endif %}
-  <h1>{{ player.name }}
-    {% if player.rating is not none %}<span class="chip">{{ player.rating | valoracion }} / 5</span>{% endif %}
-    {% if player.decision %}<span class="chip">{{ player.decision }}</span>{% endif %}
-  </h1>
-  </div>
-  <div class="chips">
+  <div class="profile-actions">
+    {% if can_write %}<a class="button-link primary" href="/dashboard/jugadores/{{ player.id }}/editar">Editar</a>{% endif %}
     <a class="button-link" href="/dashboard/jugadores/{{ player.id }}/informe">Informe de perfil</a>
-    {% if can_write %}<a class="button-link primary" href="/dashboard/jugadores/{{ player.id }}/editar">Editar</a>
-    <a class="button-link danger" href="/dashboard/jugadores/eliminar?ids={{ player.id }}">Eliminar</a>{% endif %}
+    {% if can_write %}<a class="button-link danger" href="/dashboard/jugadores/eliminar?ids={{ player.id }}">Eliminar</a>{% endif %}
   </div>
-</div>
+</section>
 {% if player.is_temporary %}
 <p class="muted">Perfil sin identificar — ponle nombre para completarlo.</p>
 {% endif %}
 
-<section class="meta">
-  {% if player.team %}<div><span class="meta-label">Equipo</span>{{ player.team }}</div>{% endif %}
-  {% if player.position %}
-  <div><span class="meta-label">Posición</span>{{ player.position }}
-    {% if player.position_abbr %}<span class="pos-badge">{{ player.position_abbr }}</span>{% endif %}
-  </div>
-  {% endif %}
-  {% if player.shirt_number is not none %}<div><span class="meta-label">Dorsal</span>{{ player.shirt_number }}</div>{% endif %}
-  {% if player.age %}
-  <div><span class="meta-label">Edad</span>{{ player.age }} años{% if player.birth_year %} <span class="muted">({{ player.birth_year }})</span>{% endif %}</div>
-  {% elif player.birth_year %}
-  <div><span class="meta-label">Nacimiento</span>{{ player.birth_year }}</div>
-  {% endif %}
-  {% if player.foot %}<div><span class="meta-label">Pie</span>{{ player.foot | capitalize }}</div>{% endif %}
-  {% if player.height_cm %}<div><span class="meta-label">Estatura</span>{{ player.height_cm | estatura }}</div>{% endif %}
-  {% if player.weight_kg %}<div><span class="meta-label">Peso</span>{{ player.weight_kg }} kg</div>{% endif %}
-  {% if player.nationality %}<div><span class="meta-label">Nacionalidad</span>{{ player.nationality }}</div>{% endif %}
-  {% if player.origin_club %}<div><span class="meta-label">Procedencia</span>{{ player.origin_club }}</div>{% endif %}
-  {% if player.market_value_usd %}<div><span class="meta-label">Valor de mercado</span>{{ player.market_value_usd | valor }}</div>{% endif %}
-  {% if player.contract_year %}<div><span class="meta-label">Contrato hasta</span>{{ player.contract_year | contrato(player.contract_month) }}</div>{% endif %}
-  {% if player.agent_name %}
-  <div><span class="meta-label">Agente</span>{{ player.agent_name }}{% if player.agent_phone %} <span class="muted">· {{ player.agent_phone }}</span>{% endif %}</div>
-  {% elif player.agent_phone %}
-  <div><span class="meta-label">Contacto</span>{{ player.agent_phone }}</div>
-  {% endif %}
-  {% if player.video_url %}<div><span class="meta-label">Video</span><a href="{{ player.video_url }}" target="_blank" rel="noopener noreferrer">Ver video</a></div>{% endif %}
-  {% if player.transfermarkt_url %}<div><span class="meta-label">Transfermarkt</span><a href="{{ player.transfermarkt_url }}" target="_blank" rel="noopener noreferrer">Ver perfil</a></div>{% endif %}
-  <div><span class="meta-label">Partidos</span>{{ player.matches }}</div>
-  <div><span class="meta-label">Observaciones</span>{{ player.observations }}</div>
-</section>
-
-{% if squads or (squad_options and can_write) %}
-<section class="squads">
-  <h2>Selecciones</h2>
-  {% if squads %}
-  <div class="chips">
-    {% for s in squads %}
-    <a class="chip" href="/dashboard/selecciones/{{ s.id }}">{{ s.title }}</a>
-    {% endfor %}
-  </div>
-  {% else %}
-  <p class="muted">Sin convocatorias. Su club sigue siendo {{ player.team or "el que tenga registrado" }}.</p>
-  {% endif %}
-  {% if squad_options and can_write %}
-  <form class="form inline-form" method="post" action="/dashboard/jugadores/{{ player.id }}/seleccion">
-    <input type="hidden" name="{{ csrf_field }}" value="{{ csrf }}">
-    <label>Convocar a
-      <select name="seleccion">
-        {% for s in squad_options %}
-        <option value="{{ s.id }}">{{ s.title }}</option>
-        {% endfor %}
-      </select>
-    </label>
-    <button type="submit">Añadir</button>
-  </form>
-  {% endif %}
-</section>
-{% endif %}
-
-{% if summary.text or summary.failed %}
-<section>
-  <h2>Resumen IA</h2>
-  {% if summary.text %}
-  <div class="ai-summary">{{ summary.text }}</div>
-  {% if summary.refreshing %}
-  <p class="muted">Hay observaciones nuevas — el resumen se está actualizando; recarga en un momento.</p>
-  {% endif %}
-  {% else %}
-  <p class="muted">No se pudo generar el resumen ahora mismo; las notas completas están abajo.</p>
-  {% endif %}
-</section>
-{% endif %}
-
-<section class="contact">
-  <h2>Seguimiento</h2>
-  <p>
-    <span class="chip">{{ player.contact_status }}</span>
-    {% if player.last_contact_at %}
-    <span class="muted">Último contacto: {{ player.last_contact_at | fecha }}</span>
+<div class="profile-grid">
+  <div>
+    {% if chart %}
+    <section class="panel">
+      <h2>Evolución por partido <span class="title-note">cada punto con el color de su nota</span></h2>
+      <div class="evo">
+        <svg viewBox="0 0 {{ chart.width }} {{ chart.height }}" role="img" aria-label="Valoraciones de {{ player.name }}, de la más antigua a la más reciente">
+          {% for b in chart.bands %}
+          <rect class="evo-band n{{ b.level }}" x="{{ chart.left }}" y="{{ b.y }}" width="{{ chart.plot_width }}" height="{{ b.height }}"/>
+          {% if b.named %}<text class="evo-band-label n{{ b.level }}" x="{{ chart.right - 8 }}" y="{{ b.y + 16 }}">{{ b.label }}</text>{% endif %}
+          {% endfor %}
+          {% for t in chart.ticks %}<text class="evo-tick" x="{{ chart.left - 10 }}" y="{{ t.y + 4 }}">{{ t.value }}</text>{% endfor %}
+          <polyline class="evo-line" points="{{ chart.line }}"/>
+          {% for p in chart.points %}
+          <circle class="evo-point n{{ p.level }}" cx="{{ p.x }}" cy="{{ p.y }}" r="7"/>
+          <text class="evo-value" x="{{ p.x }}" y="{{ p.y - 13 }}">{{ p.rating | valoracion }}</text>
+          {% if p.labelled %}<text class="evo-date" x="{{ p.x }}" y="{{ chart.height - 8 }}">{{ (p.date | fecha)[:5] }}</text>{% endif %}
+          {% endfor %}
+        </svg>
+      </div>
+    </section>
     {% endif %}
-  </p>
-  {% if player.contact_notes %}<p>{{ player.contact_notes }}</p>{% endif %}
-  {% if player.agent_name or player.agent_phone %}
-  <p class="muted">Agente: {{ player.agent_name or "—" }}{% if player.agent_phone %} · {{ player.agent_phone }}{% endif %}</p>
-  {% endif %}
-  {% if can_write %}
-  <div class="chips">
-    {% for c in contact_options %}
-    {% if c != player.contact_status %}
-    <form method="post" action="/dashboard/jugadores/{{ player.id }}/contacto">
-      <input type="hidden" name="{{ csrf_field }}" value="{{ csrf }}">
-      <input type="hidden" name="estado" value="{{ c }}">
-      <button type="submit" class="chip-button">{{ c }}</button>
-    </form>
-    {% endif %}
-    {% endfor %}
-  </div>
-  <p class="hint muted">Al marcar un estado se guarda la fecha de hoy como último contacto.</p>
-  {% endif %}
-</section>
 
-{% if player.notes %}
-<section>
-  <h2>Notas</h2>
-  <p>{{ player.notes }}</p>
-</section>
-{% endif %}
-
-{% if rating_history %}
-<section>
-  <h2>Historial de valoraciones</h2>
-<table class="stack">
-    <thead><tr><th>Fecha</th><th>Partido</th><th>Valoración</th></tr></thead>
-    <tbody>
-      {% for h in rating_history %}
-      <tr>
-        <td data-label="Fecha">{{ h.date | fecha }}</td>
-        <td data-label="Partido"><a href="/dashboard/partidos/{{ h.session_id }}">{{ h.match }}</a></td>
-        <td data-label="Valoración" class="num rating">{{ h.rating | valoracion }} / 5</td>
-      </tr>
-      {% endfor %}
-    </tbody>
-  </table>
-</section>
-{% endif %}
-
-<section>
-  <h2>Observaciones por partido</h2>
-  {% if matches %}
-  {% for m in matches %}
-  <div class="match-group">
-    <h3>
-      <a href="/dashboard/partidos/{{ m.session_id }}">{{ m.home_team }} vs {{ m.away_team }}</a>
-      <span class="muted">· {{ m.date | fecha }}{% if m.competition %} · {{ m.competition }}{% endif %}</span>
-      {% if m.is_active %}<span class="badge live">En vivo</span>{% endif %}
-    </h3>
-    <ul class="timeline">
-      {% for o in m.observations %}
-      <li>
-        <span class="min">{{ o.minute | minuto }}</span>
-        <div class="entry">
-          <div class="quote">{{ o.quote }}
-            {% if o.is_substitution %}<span class="badge sub">Cambio</span>{% endif %}
-            {% if o.rating is not none %}<span class="chip small">{{ o.rating | valoracion }} / 5</span>{% endif %}
-          </div>
+    {% if section_averages %}
+    <section class="panel">
+      <h2>Promedio por sección <span class="title-note">perfil {{ section_averages.profile }} · {{ section_averages.matches }} partido{{ "s" if section_averages.matches != 1 }}</span></h2>
+      <div class="section-bars">
+        {% for s in section_averages.sections %}
+        <div class="section-bar n{{ s.level }}">
+          <span class="section-bar-name">{{ s.title }}</span>
+          <span class="section-bar-rail" aria-hidden="true"><i style="--w: {{ s.percent }}%"></i></span>
+          <span class="score small">{{ s.average }}</span>
         </div>
-      </li>
+        {% endfor %}
+      </div>
+    </section>
+    {% endif %}
+
+    {% if rating_history %}
+    <section class="panel">
+      <h2>Historial de valoraciones</h2>
+      <table class="stack">
+        <thead><tr><th>Fecha</th><th>Partido</th><th class="num">Valoración</th></tr></thead>
+        <tbody>
+          {% for h in rating_history %}
+          <tr>
+            <td data-label="Fecha">{{ h.date | fecha }}</td>
+            <td data-label="Partido"><a href="/dashboard/partidos/{{ h.session_id }}">{{ h.match }}</a></td>
+            <td data-label="Valoración" class="num rating"><span class="n{{ h.rating | nivel }}">{{ h.rating | valoracion }}</span></td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </section>
+    {% endif %}
+
+    <section class="panel">
+      <h2>Observaciones por partido</h2>
+      {% if matches %}
+      {% for m in matches %}
+      <div class="match-group">
+        <h3>
+          <a href="/dashboard/partidos/{{ m.session_id }}">{{ m.home_team }} vs {{ m.away_team }}</a>
+          <span class="muted">{{ m.date | fecha }}{% if m.competition %} · {{ m.competition }}{% endif %}</span>
+          {% if m.is_active %}<span class="badge live">En vivo</span>{% endif %}
+        </h3>
+        <ul class="timeline">
+          {% for o in m.observations %}
+          <li>
+            <span class="min">{{ o.minute | minuto }}</span>
+            <div class="entry">
+              <div class="quote">{{ o.quote }}
+                {% if o.is_substitution %}<span class="badge sub">Cambio</span>{% endif %}
+                {% if o.rating is not none %}<span class="score small n{{ o.rating | nivel }}">{{ o.rating | valoracion }}</span>{% endif %}
+              </div>
+            </div>
+          </li>
+          {% endfor %}
+        </ul>
+      </div>
       {% endfor %}
-    </ul>
+      {% else %}
+      <p class="muted">Sin observaciones registradas.</p>
+      {% endif %}
+    </section>
   </div>
-  {% endfor %}
-  {% else %}
-  <p class="muted">Sin observaciones registradas.</p>
-  {% endif %}
-</section>
+
+  <div>
+    <section class="panel">
+      <h2>Datos</h2>
+      <div class="facts">
+        {% if player.team %}<div><span class="meta-label">Equipo</span>{{ player.team }}</div>{% endif %}
+        {% if player.position %}<div><span class="meta-label">Posición</span>{{ player.position }}</div>{% endif %}
+        {% if player.shirt_number is not none %}<div><span class="meta-label">Dorsal</span>{{ player.shirt_number }}</div>{% endif %}
+        {% if player.age %}
+        <div><span class="meta-label">Edad</span>{{ player.age }} años{% if player.birth_year %} ({{ player.birth_year }}){% endif %}</div>
+        {% elif player.birth_year %}
+        <div><span class="meta-label">Nacimiento</span>{{ player.birth_year }}</div>
+        {% endif %}
+        {% if player.foot %}<div><span class="meta-label">Pie</span>{{ player.foot | capitalize }}</div>{% endif %}
+        {% if player.height_cm %}<div><span class="meta-label">Estatura</span>{{ player.height_cm | estatura }}</div>{% endif %}
+        {% if player.weight_kg %}<div><span class="meta-label">Peso</span>{{ player.weight_kg }} kg</div>{% endif %}
+        {% if player.nationality %}<div><span class="meta-label">Nacionalidad</span>{{ player.nationality }}</div>{% endif %}
+        {% if player.origin_club %}<div><span class="meta-label">Procedencia</span>{{ player.origin_club }}</div>{% endif %}
+        {% if player.market_value_usd %}<div><span class="meta-label">Valor de mercado</span>{{ player.market_value_usd | valor }}</div>{% endif %}
+        {% if player.contract_year %}<div><span class="meta-label">Contrato hasta</span>{{ player.contract_year | contrato(player.contract_month) }}</div>{% endif %}
+        {% if player.agent_name %}
+        <div><span class="meta-label">Agente</span>{{ player.agent_name }}{% if player.agent_phone %} · {{ player.agent_phone }}{% endif %}</div>
+        {% elif player.agent_phone %}
+        <div><span class="meta-label">Contacto</span>{{ player.agent_phone }}</div>
+        {% endif %}
+        {% if player.video_url %}<div><span class="meta-label">Video</span><a href="{{ player.video_url }}" target="_blank" rel="noopener noreferrer">Ver video</a></div>{% endif %}
+        {% if player.transfermarkt_url %}<div><span class="meta-label">Transfermarkt</span><a href="{{ player.transfermarkt_url }}" target="_blank" rel="noopener noreferrer">Ver perfil</a></div>{% endif %}
+        <div><span class="meta-label">Partidos</span>{{ player.matches }}</div>
+        <div><span class="meta-label">Observaciones</span>{{ player.observations }}</div>
+      </div>
+    </section>
+
+    {# The contact funnel as steps: the first and last statuses ("Sin contactar",
+       "Descartado") are not steps of the funnel and stay as plain buttons. #}
+    {% set funnel = contact_options[1:-1] %}
+    {% set current = funnel.index(player.contact_status) if player.contact_status in funnel else -1 %}
+    <section class="panel contact">
+      <h2>Seguimiento {% if player.last_contact_at %}<span class="title-note">último contacto {{ player.last_contact_at | fecha }}</span>{% endif %}</h2>
+      <ol class="follow">
+        {% for c in funnel %}
+        {% set state = "done" if loop.index0 < current else ("current" if loop.index0 == current else "") %}
+        <li>
+          {% if can_write and c != player.contact_status %}
+          <form method="post" action="/dashboard/jugadores/{{ player.id }}/contacto">
+            <input type="hidden" name="{{ csrf_field }}" value="{{ csrf }}">
+            <input type="hidden" name="estado" value="{{ c }}">
+            <button type="submit" class="step {{ state }}"><span class="step-dot" aria-hidden="true">{{ "✓" if state == "done" else loop.index }}</span>{{ c }}</button>
+          </form>
+          {% else %}
+          <span class="step {{ state }}"{% if state == "current" %} aria-current="step"{% endif %}><span class="step-dot" aria-hidden="true">{{ "✓" if state == "done" else loop.index }}</span>{{ c }}</span>
+          {% endif %}
+        </li>
+        {% endfor %}
+      </ol>
+      {% if current < 0 %}<p><span class="chip">{{ player.contact_status }}</span></p>{% endif %}
+      {% if player.contact_notes %}<p>{{ player.contact_notes }}</p>{% endif %}
+      {% if player.agent_name or player.agent_phone %}
+      <p class="muted">Agente: {{ player.agent_name or "—" }}{% if player.agent_phone %} · {{ player.agent_phone }}{% endif %}</p>
+      {% endif %}
+      {% if can_write %}
+      <div class="chips">
+        {% for c in (contact_options[0], contact_options[-1]) %}
+        {% if c != player.contact_status %}
+        <form method="post" action="/dashboard/jugadores/{{ player.id }}/contacto">
+          <input type="hidden" name="{{ csrf_field }}" value="{{ csrf }}">
+          <input type="hidden" name="estado" value="{{ c }}">
+          <button type="submit" class="chip-button">{{ c }}</button>
+        </form>
+        {% endif %}
+        {% endfor %}
+      </div>
+      <p class="hint muted">Al marcar un estado se guarda la fecha de hoy como último contacto.</p>
+      {% endif %}
+    </section>
+
+    {% if summary.text or summary.failed %}
+    <section class="panel">
+      {% if summary.text %}
+      <div class="ai-summary"><strong class="ai-summary-title">Resumen IA</strong>{{ summary.text }}</div>
+      {% if summary.refreshing %}
+      <p class="muted">Hay observaciones nuevas — el resumen se está actualizando; recarga en un momento.</p>
+      {% endif %}
+      {% else %}
+      <h2>Resumen IA</h2>
+      <p class="muted">No se pudo generar el resumen ahora mismo; las notas completas están abajo.</p>
+      {% endif %}
+    </section>
+    {% endif %}
+
+    {% if squads or (squad_options and can_write) %}
+    <section class="panel squads">
+      <h2>Selecciones</h2>
+      {% if squads %}
+      <div class="chips">
+        {% for s in squads %}
+        <a class="chip" href="/dashboard/selecciones/{{ s.id }}">{{ s.title }}</a>
+        {% endfor %}
+      </div>
+      {% else %}
+      <p class="muted">Sin convocatorias. Su club sigue siendo {{ player.team or "el que tenga registrado" }}.</p>
+      {% endif %}
+      {% if squad_options and can_write %}
+      <form class="form inline-form" method="post" action="/dashboard/jugadores/{{ player.id }}/seleccion">
+        <input type="hidden" name="{{ csrf_field }}" value="{{ csrf }}">
+        <label>Convocar a
+          <select name="seleccion">
+            {% for s in squad_options %}
+            <option value="{{ s.id }}">{{ s.title }}</option>
+            {% endfor %}
+          </select>
+        </label>
+        <button type="submit">Añadir</button>
+      </form>
+      {% endif %}
+    </section>
+    {% endif %}
+
+    {% if player.notes %}
+    <section class="panel">
+      <h2>Notas</h2>
+      <p>{{ player.notes }}</p>
+    </section>
+    {% endif %}
+  </div>
+</div>
 {% endblock %}

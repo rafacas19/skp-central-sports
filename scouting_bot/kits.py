@@ -40,6 +40,12 @@ def ink(color: str) -> str:
     return _INK_LIGHT if on_dark >= on_light else _INK_DARK
 
 
+def is_light(color: str | None) -> bool:
+    """A shirt so pale (white, cream) that a ring in its colour would vanish on
+    the dashboard pitch; the ring falls back to a neutral grey instead."""
+    return color is not None and _luminance(color) > 0.85
+
+
 def kit_style(color: str | None) -> str:
     """Inline CSS variables for a side's shirts; empty keeps the default kit."""
     if color is None:

@@ -85,7 +85,7 @@
       var still = pending();
       if (still && still.ts === p.ts) forget();
       retryDelay = 5000;
-      say("Guardado");
+      say("✓ Guardado");
       var warn = document.querySelector(".callout.warn");
       if (warn) warn.remove();
     }).catch(function () {
@@ -133,13 +133,28 @@
     });
     return values;
   }
+  // The level of a rating, 1 to 5: the same rounding the server uses
+  // (models.rating_level — nearest whole, a tie goes to the even one). It only
+  // picks the class (.n1 to .n5); the colours live in the stylesheet.
+  function level(value) {
+    var floor = Math.floor(value), rest = value - floor;
+    var whole = rest > 0.5 ? floor + 1 : rest < 0.5 ? floor : (floor % 2 === 0 ? floor : floor + 1);
+    return Math.min(5, Math.max(1, whole));
+  }
+  function paint(el, value) {
+    for (var n = 1; n <= 5; n++) el.classList.remove("n" + n);
+    if (value !== null) el.classList.add("n" + level(value));
+  }
   function refresh() {
     form.querySelectorAll("section[data-section]").forEach(function (sec) {
       var avgEl = sec.querySelector("[data-avg]");
       if (!avgEl) return;
       var values = scoresIn(sec);
       var total = sec.querySelectorAll(".criterion").length;
-      avgEl.textContent = values.length ? fmt(values.reduce(function (a, b) { return a + b; }, 0) / values.length) + "/5" : "—/5";
+      var avg = values.length ? values.reduce(function (a, b) { return a + b; }, 0) / values.length : null;
+      avgEl.querySelector("[data-avg-value]").textContent = avg !== null ? fmt(avg) : "—";
+      // Coloured by the figure shown (one decimal), as the server does.
+      paint(avgEl, avg !== null ? Math.floor(avg * 10 + 0.5 + 1e-9) / 10 : null);
       var tab = form.querySelector('[data-tab="' + sec.id + '"]');
       if (tab) {
         tab.querySelector("[data-count]").textContent = values.length + "/" + total;
@@ -151,7 +166,8 @@
     if (chip) {
       if (all.length) {
         var mean = Math.round(all.reduce(function (a, b) { return a + b; }, 0) / all.length * 100) / 100;
-        chip.textContent = String(mean) + " / 5";
+        chip.querySelector("[data-rating-value]").textContent = String(mean).replace(".", ",");
+        paint(chip, mean);
         chip.hidden = false;
       } else {
         chip.hidden = true;

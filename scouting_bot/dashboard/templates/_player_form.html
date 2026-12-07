@@ -124,7 +124,7 @@
         <select name="valoracion">
           <option value="">Sin valorar</option>
           {% for r in ratings %}
-          <option value="{{ r }}" {% if values.valoracion == r %}selected{% endif %}>{{ r }} / 5</option>
+          <option value="{{ r }}" {% if values.valoracion == r %}selected{% endif %}>{{ r | replace(".", ",") }} / 5</option>
           {% endfor %}
         </select>
         {{ field_error(errors, "valoracion") }}

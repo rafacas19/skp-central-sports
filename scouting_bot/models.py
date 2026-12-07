@@ -87,15 +87,43 @@ FOOT_BOTH = "ambidiestro"
 FEET = (FOOT_LEFT, FOOT_RIGHT, FOOT_BOTH)
 
 
+def rating_level(rating: float | None) -> int | None:
+    """The 1–5 level of a rating (rounded to the nearest whole), or None when
+    there's no rating. Out-of-range values are clamped so a stray 0 or 6 still
+    lands on an edge level. The dashboard colours a rating by this level."""
+    if rating is None:
+        return None
+    return min(5, max(1, round(rating)))
+
+
 def decision_for_rating(rating: float | None) -> str | None:
     """Map a 1–5 rating (rounded to the nearest whole) onto its decision label.
 
     Returns None when there's no rating. Out-of-range values are clamped so a
     stray 0 or 6 still yields a sensible edge decision."""
-    if rating is None:
-        return None
-    bucket = min(5, max(1, round(rating)))
-    return RATING_DECISIONS[bucket]
+    level = rating_level(rating)
+    return RATING_DECISIONS[level] if level is not None else None
+
+
+# Where the legacy /decision statuses sit on the 1–5 scale, so they are shown
+# in the colour of the rating decision they stand beside: Avanzar is an explicit
+# "move this player forward", Seguir observando is the same watch-list tier as
+# "A seguir", Descartar is "A descartar". Pendiente is "no decision yet" and
+# has no level.
+LEGACY_DECISION_LEVELS = {
+    DECISION_ADVANCE: 5,
+    DECISION_WATCH: 2,
+    DECISION_DISCARD: 1,
+}
+
+
+def decision_level(decision: str | None) -> int | None:
+    """The level a decision label is shown at ("A firmar" → 5, "Descartar" → 1).
+    None for "Pendiente", for no decision, and for anything unknown."""
+    for level, label in RATING_DECISIONS.items():
+        if label == decision:
+            return level
+    return LEGACY_DECISION_LEVELS.get(decision)
 
 
 def current_age(

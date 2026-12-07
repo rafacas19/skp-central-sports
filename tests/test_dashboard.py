@@ -208,8 +208,8 @@ async def test_overview_with_data(client, dashboard_auth):
     assert "En vivo" in text
 
     # Totals: 3 players (1 unidentified), 4 observations (1 team note).
-    assert "(1 sin identificar)" in text
-    assert "(1 de equipo)" in text
+    assert "1 sin identificar" in text
+    assert "1 de equipo" in text
 
     # Top rated + auto-decision from the 1–5 rating.
     assert "Jordan Ferrin" in text
@@ -285,7 +285,7 @@ async def test_match_detail(client, dashboard_auth):
     # Timeline: chronological, with minutes, rating chip and substitution badge.
     assert text.index("Gran juego aéreo") < text.index("Lento en el repliegue")
     assert "12&#39;" in text or "12'" in text
-    assert "5 / 5" in text
+    assert '<span class="score small n5">5</span>' in text
     assert "Cambio" in text and "Rodríguez" in text
 
     # Team notes live in their own section, not the timeline.
@@ -333,7 +333,7 @@ async def test_players_list(client, dashboard_auth):
     assert "Ocampo" in text
     assert "Sin identificar (dorsal 7)" in text  # temp prospect is never dropped
     assert "Delantero" in text
-    assert "5 / 5" in text
+    assert '<span class="n5">5</span>' in text
     assert "A firmar" in text and "A seguir" in text
 
     # Sorted best-rated first, temps last.
@@ -386,7 +386,7 @@ async def test_player_profile(client, dashboard_auth):
 
     # Rating history: one row per rated observation, linked to its match.
     assert "Historial de valoraciones" in text
-    assert "5 / 5" in text and "4 / 5" in text
+    assert '<span class="n5">5</span>' in text and '<span class="n4">4</span>' in text
     assert f"/dashboard/partidos/{seeded['old'].id}" in text
 
 
@@ -797,9 +797,11 @@ async def test_overview_leads_with_featured_players(client, dashboard_auth):
     assert resp.status_code == 200
     text = resp.text
 
-    # The headline is the players to act on, not the counters.
-    assert text.index("Jugadores destacados") < text.index("Últimos partidos")
-    assert text.index("Jordan Ferrin") < text.index("stat-strip")
+    # The headline is the players to act on; the counters sit under it as a
+    # row of figures (identidad Prodigy, pantalla Resumen) and the recent
+    # matches come after the cards.
+    assert text.index("Jugadores destacados") < text.index("stat-strip")
+    assert text.index("Jordan Ferrin") < text.index("Últimos partidos")
 
     # Ferrin (5) is featured; Ocampo (2 → "A seguir") is not card-worthy.
     ferrin_link = f'/dashboard/jugadores/{seeded["ferrin"].id}"'
@@ -1361,7 +1363,7 @@ async def test_contact_button_sets_status_and_stamps_today(client, dashboard_aut
     assert p.last_contact_at == datetime.now(queries.TZ).date()
 
     text = (await client.get(f"/dashboard/jugadores/{pid}")).text
-    assert "Contactado" in text and "Último contacto" in text
+    assert "Contactado" in text and "último contacto" in text
 
 
 async def test_contact_button_back_to_none_clears_the_date(client, dashboard_auth):

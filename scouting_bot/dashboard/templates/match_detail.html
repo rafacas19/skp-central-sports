@@ -3,9 +3,10 @@
 {% block content %}
 <p><a class="back" href="/dashboard/partidos">← Partidos</a></p>
 <div class="page-head">
-  <h1>{{ match.home_team }} vs {{ match.away_team }}
-    {% if match.is_active %}<span class="badge live">{{ "En curso" if match.is_web else "En vivo" }}</span>{% endif %}
-  </h1>
+  <div>
+    {% if match.is_active %}<p class="page-flag"><span class="badge live">{{ "En curso" if match.is_web else "En vivo" }}</span></p>{% endif %}
+    <h1>{{ match.home_team }} vs {{ match.away_team }}</h1>
+  </div>
   <div class="chips">
     {% if can_write %}<a class="button-link" href="/dashboard/partidos/{{ match.id }}/editar">Editar</a>{% endif %}
     <a class="button-link primary" href="/dashboard/partidos/{{ match.id }}/campo">Campo</a>
@@ -40,7 +41,7 @@
     <li>
       <span><span class="who">{% if r.number is not none %}{{ r.number }} · {% endif %}{{ r.name }}</span>
         {% if r.team %}<span class="muted">· {{ r.team }}</span>{% endif %}
-        {% if r.rating is not none %}<span class="chip small">{{ r.rating | valoracion }} / 5</span>{% endif %}
+        {% if r.rating is not none %}<span class="score small n{{ r.rating | nivel }}">{{ r.rating | valoracion }}</span>{% endif %}
       </span>
       {% if can_write or r.evaluated %}<a class="button-link{% if not r.evaluated %} primary{% endif %}" href="/dashboard/partidos/{{ match.id }}/jugadores/{{ r.id }}/evaluar">{{ "Ver evaluación" if r.evaluated else "Evaluar" }}</a>{% endif %}
     </li>
@@ -86,7 +87,7 @@
           {% if o.player_name and o.player_number is not none %}<span class="muted">· {{ o.player_number }}</span>{% endif %}
           {% if o.team %}<span class="muted">· {{ o.team }}</span>{% endif %}
           {% if o.is_substitution %}<span class="badge sub">Cambio</span>{% endif %}
-          {% if o.rating is not none %}<span class="chip small">{{ o.rating | valoracion }} / 5</span>{% endif %}
+          {% if o.rating is not none %}<span class="score small n{{ o.rating | nivel }}">{{ o.rating | valoracion }}</span>{% endif %}
         </div>
         <div class="quote">{{ o.quote }}</div>
       </div>
