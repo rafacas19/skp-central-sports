@@ -4,7 +4,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#14532d">
+<meta name="theme-color" content="#FFFFFF">
 <meta name="robots" content="noindex, nofollow">
 <title>{% block title %}Panel de Scouting{% endblock %}</title>
 <link rel="stylesheet" href="/dashboard/static/dashboard.css?v={{ asset_v }}">
@@ -17,14 +17,14 @@
   {% if path == href or (href != "/dashboard" and path.startswith(href + "/")) %}{% set ns.section = label %}{% endif %}
 {% endfor %}
 <header class="topbar">
-  <a class="brand" href="/dashboard">{{ icon("ball") }}<span class="brand-long">Panel de Scouting</span><span class="brand-short">Scouting</span></a>
+  <a class="brand" href="/dashboard"><img src="/dashboard/static/img/prodigy-negro.png?v={{ asset_v }}" alt="Panel de Scouting" width="121" height="34"></a>
   {% if ns.section %}<span class="topbar-section" aria-hidden="true">{{ ns.section }}</span>{% endif %}
   <nav class="nav-inline" aria-label="Principal">
     {% for label, href in nav %}
     <a href="{{ href }}" {% if label == ns.section %}class="active" aria-current="page"{% endif %}>{{ label }}</a>
     {% endfor %}
   </nav>
-  {% if user %}<a class="topbar-user" href="/dashboard/cuenta/contrasena" title="Mi cuenta">{{ user.display_name }}<span>{{ role_label }}</span></a>{% endif %}
+  {% if user %}<a class="topbar-user" href="/dashboard/cuenta/contrasena" title="Mi cuenta"><span class="user-initial" aria-hidden="true">{{ user.display_name[:1] | upper }}</span><span class="user-text">{{ user.display_name }}<small>{{ role_label }}</small></span></a>{% endif %}
   <form class="logout" method="post" action="/dashboard/logout">
     <input type="hidden" name="{{ csrf_field }}" value="{{ csrf }}">
     <button type="submit">Salir</button>

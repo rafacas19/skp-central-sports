@@ -23,7 +23,7 @@ from ..evaluations import (
     clean_single_rating,
     save_evaluation,
 )
-from ..models import Evaluation, MatchPlayer, Observation, Prospect, Session
+from ..models import Evaluation, MatchPlayer, Observation, Prospect, Session, rating_level
 from ..positions import ROLES
 from ..report import build_scores_workbook
 from .. import profiles
@@ -98,6 +98,7 @@ def sheet_sections(profile: Profile, scores: dict[str, int]) -> list[dict]:
                 "scored": sum(v is not None for v in values),
                 "total": len(values),
                 "average": format_average(average(values)),
+                "level": rating_level(average(values)),
                 "criteria": [
                     {
                         "code": c.code,

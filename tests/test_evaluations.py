@@ -204,9 +204,9 @@ async def test_sheet_route_reproduces_the_clients_report_numbers(client):
     resp = await client.post(_url(match, player), data=form)
     assert resp.status_code == 303
     page = await client.get(resp.headers["location"])
-    for avg in ("3,5/5", "3,7/5", "3,2/5", "3,3/5"):
-        assert avg in page.text
-    assert "3.46 / 5" in page.text
+    for avg in ("3,5", "3,7", "3,2", "3,3"):
+        assert f'<span data-avg-value>{avg}</span><span class="score-max">/5</span>' in page.text
+    assert '<span data-rating-value>3,46</span><span class="score-max">/5</span>' in page.text
     assert "Evaluación guardada" in page.text
 
     player = await Prospect.get(id=player.id)
@@ -293,7 +293,7 @@ async def test_evaluated_player_shows_his_rating_on_the_match_page(client):
     match, player = await _match(), await _player()
     await save_evaluation(match, player, profile=get_profile("lateral"), raw_scores={"1.1": 4, "1.2": 3})
     page = await client.get(f"/dashboard/partidos/{match.id}")
-    assert "Ver evaluación" in page.text and "3.5 / 5" in page.text
+    assert "Ver evaluación" in page.text and "3,5 / 5" in page.text
 
 
 async def test_deleting_a_sheet_removes_its_observation(client):

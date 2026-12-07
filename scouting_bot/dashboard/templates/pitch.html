@@ -14,27 +14,28 @@
   <span class="pitch-team top" aria-hidden="true">{{ match.away_team }}</span>
   <span class="pitch-team bottom" aria-hidden="true">{{ match.home_team }}</span>
   {% for t in tokens %}
-  {% set cls = "token " ~ t.side ~ (" done" if t.evaluated else "") ~ (" unnamed" if t.unnamed else "") ~ (" empty" if t.empty else "") %}
+  {% set level = t.rating | nivel %}
+  {% set cls = "token " ~ t.side ~ (" done" if t.evaluated else "") ~ (" unnamed" if t.unnamed else "") ~ (" empty" if t.empty else "") ~ (" light" if kit_light[t.side] else "") ~ (" n" ~ level if level else "") %}
   {% set shirt = t.number if t.number != "" else "" %}
   {% if t.empty and can_write %}
   <form class="token-form" method="post" action="/dashboard/partidos/{{ match.id }}/puesto/{{ t.side }}/{{ t.slot }}">
     <input type="hidden" name="{{ csrf_field }}" value="{{ csrf }}">
     <button type="submit" class="{{ cls }}" style="--x: {{ t.left }}; --y: {{ t.top }}; {{ kits[t.side] }}"
             aria-label="{{ t.role }}, sin jugador asignado: puntuar este puesto">
-      <span class="shirt" aria-hidden="true"></span>
+      <span class="token-dot" aria-hidden="true"></span>
       <span class="token-name" aria-hidden="true">{{ t.label }}</span>
     </button>
   </form>
   {% elif t.empty %}
-  <span class="{{ cls }} readonly" style="--x: {{ t.left }}; --y: {{ t.top }}" aria-label="{{ t.role }}, sin jugador asignado">
-    <span class="shirt" aria-hidden="true"></span>
+  <span class="{{ cls }} readonly" style="--x: {{ t.left }}; --y: {{ t.top }}; {{ kits[t.side] }}" aria-label="{{ t.role }}, sin jugador asignado">
+    <span class="token-dot" aria-hidden="true"></span>
     <span class="token-name" aria-hidden="true">{{ t.label }}</span>
   </span>
   {% else %}
   <a class="{{ cls }}" style="--x: {{ t.left }}; --y: {{ t.top }}; {{ kits[t.side] }}"
      href="/dashboard/partidos/{{ match.id }}/jugadores/{{ t.id }}/evaluar"
      aria-label="{{ t.name }}{% if t.number != '' %}, dorsal {{ t.number }}{% endif %}, {{ t.role }}{% if t.came_on %}, entró de cambio{% endif %}{% if t.rating is not none %}, puntuado {{ t.rating | valoracion }}{% else %}, sin puntuar{% endif %}">
-    <span class="shirt" aria-hidden="true">{{ shirt }}</span>
+    <span class="token-dot" aria-hidden="true">{{ shirt }}</span>
     <span class="token-name" aria-hidden="true">{{ t.label }}</span>
     {% if t.rating is not none %}<span class="token-rating" aria-hidden="true">{{ t.rating | valoracion }}</span>{% endif %}
     {% if t.came_on %}<span class="token-sub" aria-hidden="true" title="Entró de cambio{% if t.sub_minute is not none %} ({{ t.sub_minute }}'){% endif %}">↑</span>{% endif %}
@@ -44,6 +45,11 @@
 </div>
 
 <section class="pitch-below">
+  <div class="scale-guide" aria-hidden="true">
+    <span>Nota</span>
+    {% for n in range(1, 6) %}<b class="n{{ n }}">{{ n }}</b>{% endfor %}
+    <span class="unrated">Sin puntuar</span>
+  </div>
   <p id="pitch-hint" class="pitch-hint">
     {% if can_write %}Toca un jugador para puntuarlo. Los puestos vacíos también se pueden puntuar; el nombre y el dorsal se añaden cuando quieras{% else %}Toca un jugador para ver su evaluación{% endif %}{% if unnamed %} · {{ unnamed }} sin identificar{% endif %}.
   </p>
@@ -56,7 +62,7 @@
   {% endif %}
   {% for b in benches %}
   {% if b.players %}
-  <div class="bench bench-{{ b.side }}"{% if kits[b.side] %} style="{{ kits[b.side] }}"{% endif %}>
+  <div class="bench bench-{{ b.side }}">
     <h2 class="bench-title">Suplentes · {{ b.team }}</h2>
     <div class="bench-list">
       {% for p in b.players %}
@@ -65,7 +71,7 @@
           <span class="bench-number">{{ p.number }}</span>
           <span class="bench-name">{{ "Sin nombre" if p.unnamed else p.name }}</span>
           {% if p.subbed_off %}<span class="bench-off">↓{% if p.sub_minute is not none %} {{ p.sub_minute }}'{% endif %}<span class="sr-only"> sustituido</span></span>{% endif %}
-          {% if p.rating is not none %}<span class="bench-rating">{{ p.rating | valoracion }}</span>{% endif %}
+          {% if p.rating is not none %}<span class="bench-rating n{{ p.rating | nivel }}">{{ p.rating | valoracion }}</span>{% endif %}
         </a>
         {% if p.undo_row and can_write %}
         <form method="post" action="/dashboard/partidos/{{ match.id }}/cambio/{{ p.undo_row }}/deshacer">
@@ -81,9 +87,9 @@
   {% endfor %}
 </section>
 {% else %}
-<div class="pitch-empty">
+<div class="pitch-empty empty-state">
   <p><strong>Todavía no hay alineaciones.</strong></p>
-  <p class="muted">Pon los dorsales o los nombres de los dos equipos y aparecerán aquí, listos para puntuar.</p>
+  <p>Pon los dorsales o los nombres de los dos equipos y aparecerán aquí, listos para puntuar.</p>
   {% if can_write %}<a class="button-link primary" href="/dashboard/partidos/{{ match.id }}/alineacion">Poner alineaciones</a>{% endif %}
 </div>
 {% endif %}

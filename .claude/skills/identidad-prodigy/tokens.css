@@ -1,0 +1,92 @@
+/* Identidad Prodigy Players, Propuesta A (la que escogió Central Sports el 4-dic-2026).
+   Estas son TODAS las variables de la identidad. Ningún color, tamaño de letra, radio ni
+   sombra de la app sale de otro lado. Van en el :root de scouting_bot/dashboard/static/dashboard.css
+   (reemplazan a --green-*, --border, --text, --muted y --danger).
+
+   Prefijo --p- para no chocar con --shirt e --ink, que kits.py pone en cada ficha de la cancha
+   con el color de cada equipo. */
+
+@font-face{font-family:'Anton';font-weight:400;font-display:swap;src:url('/dashboard/static/fonts/Anton-400.woff2') format('woff2')}
+@font-face{font-family:'Poppins';font-weight:400;font-display:swap;src:url('/dashboard/static/fonts/Poppins-400.woff2') format('woff2')}
+@font-face{font-family:'Poppins';font-weight:500;font-display:swap;src:url('/dashboard/static/fonts/Poppins-500.woff2') format('woff2')}
+@font-face{font-family:'Poppins';font-weight:600;font-display:swap;src:url('/dashboard/static/fonts/Poppins-600.woff2') format('woff2')}
+@font-face{font-family:'Poppins';font-weight:700;font-display:swap;src:url('/dashboard/static/fonts/Poppins-700.woff2') format('woff2')}
+
+:root{
+  /* ---------------------------------------------------------------- letra */
+  --p-font-titulo:'Anton',Impact,sans-serif;   /* títulos de pantalla, cifras y notas. Nunca para párrafos */
+  --p-font-texto:'Poppins',Arial,sans-serif;   /* todo lo demás */
+
+  /* Escala cerrada. Un tamaño fuera de esta lista es un error. */
+  --p-t-pantalla:44px;      /* Anton, título de pantalla en mayúscula (computador) */
+  --p-t-pantalla-cel:32px;  /* Anton, título de pantalla en el celular (menos de 720 px) */
+  --p-t-cifra:36px;         /* Anton, cifras grandes y el número del anillo de la ficha */
+  --p-t-nota:24px;          /* Anton, recuadro de nota normal y dorsal */
+  --p-t-nota-sm:16px;       /* Anton, recuadro de nota pequeño, guía de notas y botones de puntuar */
+  --p-t-campo:16px;         /* Poppins, texto dentro de campos de formulario (el celular no hace zoom) */
+  --p-t-titulo:15px;        /* Poppins 600, título de tarjeta o panel y nombre del jugador */
+  --p-t-base:14px;          /* Poppins, texto, datos, botones y navegación */
+  --p-t-sec:13px;           /* Poppins, texto secundario, etiquetas, decisión y nombres en la cancha */
+  --p-t-min:12px;           /* Poppins, el mínimo. Pies de tarjeta, leyendas y la etiqueta En vivo. Nunca en encabezados de tabla */
+
+  /* ---------------------------------------------------------------- espacios (lista cerrada)
+     Gobiernan los márgenes entre bloques, la separación entre tarjetas y el relleno de tarjetas,
+     paneles y páginas. El relleno interno de una pieza chica (etiqueta, opción de un selector,
+     chip de nota) va como dice su ficha en componentes.md. */
+  --p-e1:4px; --p-e2:8px; --p-e3:12px; --p-e4:16px; --p-e5:20px; --p-e6:24px; --p-e7:28px; --p-e8:32px;
+
+  /* ---------------------------------------------------------------- radios (lista cerrada) */
+  --p-r-min:1px;   /* barras del medidor de cinco barras */
+  --p-r-xs:3px;    /* cuadrito de la decisión */
+  --p-r-sm:4px;    /* chip de nota en la cancha, posición, etiqueta En vivo */
+  --p-r-md:6px;    /* botones, campos, recuadro de nota, etiquetas */
+  --p-r-lg:8px;    /* selectores (navegación y secciones), resumen IA */
+  --p-r-xl:10px;   /* tarjetas y paneles */
+  /* los círculos (avatar, fichas de la cancha, pasos) usan border-radius:50% */
+
+  /* ---------------------------------------------------------------- estructura */
+  --p-navy:#0E2C3C;        /* azul Prodigy. Título de pantalla, botón principal, opción abierta, caja En vivo, dorsal. Nunca como fondo de página */
+  --p-navy-hover:#0A2230;  /* solo el botón principal con el puntero encima */
+  --p-papel:#F6F5F1;       /* fondo de toda página. Nunca dentro de una tarjeta, salvo el botón secundario con el puntero encima */
+  --p-blanco:#FFFFFF;      /* barra de arriba, tarjetas, paneles, campos y botón secundario */
+  --p-texto:#14232C;       /* texto principal. También el del resumen IA */
+  --p-texto-2:#5E6A72;     /* texto secundario. Pasa 4,5 sobre todos los fondos de esta lista */
+  --p-sobre-navy:#A9BCC5;  /* texto secundario sobre el azul Prodigy */
+  --p-linea:#E4E1DA;       /* borde de tarjetas, separadores y filas de tabla */
+  --p-borde:#D4D0C6;       /* borde de botón secundario, campos, buscador, botones de puntuar y chip de nota en la cancha */
+  --p-suave:#E6EDF0;       /* círculo de iniciales, contador junto al título, posición del jugador */
+  --p-selector:#ECE9E2;    /* fondo de los selectores (navegación de arriba y secciones del perfil) */
+  --p-etiqueta:#F1EFE9;    /* fondo de las etiquetas neutras (equipo, selección, filtros) */
+  --p-riel:#EEEBE4;        /* riel de barras, del anillo y pasos pendientes */
+  --p-barra-off:#DDD9CF;   /* barra apagada del medidor de cinco barras */
+  --p-nota-ia:#F1F5F6;     /* fondo del resumen IA y de los mensajes de guardado */
+  --p-punteado:#8C9AA4;    /* borde punteado del jugador sin identificar */
+  --p-aro-claro:#C3CED4;   /* aro de la ficha cuando el color del equipo es blanco o muy claro, y círculo Sin puntuar */
+  --p-peligro:#B3261E;     /* errores, borrar, la tendencia que baja y la etiqueta En vivo. Nunca para A descartar */
+
+  /* ---------------------------------------------------------------- escala de la nota
+     El nivel es models.decision_for_rating(rating), sin cambiarla. --p-nX es el fondo y
+     --p-nX-t el texto que va encima. Estos cinco colores aparecen SOLO junto a una nota o a una
+     decisión. Nunca para un estado de partido, un rol, un error ni un éxito. */
+  --p-n5:#1D71B8; --p-n5-t:#FFFFFF;   /* A firmar */
+  --p-n4:#74B4EC; --p-n4-t:#14232C;   /* Muy interesante */
+  --p-n3:#F4B400; --p-n3-t:#14232C;   /* Interesante */
+  --p-n2:#F57C1F; --p-n2-t:#14232C;   /* A seguir */
+  --p-n1:#E5484D; --p-n1-t:#FFFFFF;   /* A descartar */
+  --p-sube:#1D71B8;                   /* tendencia que sube */
+
+  /* ---------------------------------------------------------------- cancha */
+  --p-cancha-a:#EEF2F6; --p-cancha-b:#E6EBF1;   /* franjas horizontales de 47 px */
+  --p-cancha-borde:#D5DDE6;
+  --p-cancha-linea:rgba(14,44,60,.20);          /* líneas del campo */
+
+  /* ---------------------------------------------------------------- sombras (lista cerrada) */
+  --p-s-boton:inset 0 -2px 0 rgba(0,0,0,.25);   /* botón principal */
+  --p-s-ficha:0 2px 6px rgba(14,44,60,.22);     /* fichas de la cancha */
+  --p-s-opcion:0 1px 2px rgba(0,0,0,.10);       /* opción abierta del selector de secciones */
+  --p-foco:0 0 0 2px var(--p-blanco),0 0 0 4px var(--p-navy);   /* foco visible de todo lo que se puede tocar */
+}
+
+/* Un nivel por clase. Cualquier componente usa var(--c) de fondo y var(--t) de texto. */
+.n5{--c:var(--p-n5);--t:var(--p-n5-t)} .n4{--c:var(--p-n4);--t:var(--p-n4-t)} .n3{--c:var(--p-n3);--t:var(--p-n3-t)}
+.n2{--c:var(--p-n2);--t:var(--p-n2-t)} .n1{--c:var(--p-n1);--t:var(--p-n1-t)}

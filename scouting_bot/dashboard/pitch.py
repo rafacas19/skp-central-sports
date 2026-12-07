@@ -23,7 +23,7 @@ from fastapi.responses import HTMLResponse, RedirectResponse
 from ..categories import split_category
 from ..evaluations import MergeConflict, match_when, move_match, rederive_headline
 from ..formations import BENCH_ROWS, FORMATIONS, get_formation, pitch_point
-from ..kits import DEFAULT_COLORS, clean_color, kit_style, too_similar
+from ..kits import DEFAULT_COLORS, clean_color, is_light, kit_style, too_similar
 from ..models import (
     AWAY,
     HOME,
@@ -756,6 +756,11 @@ async def pitch_context(session: Session) -> dict:
         },
         "tokens": tokens,
         "kits": {side: kit_style(getattr(session, f"{side}_color")) for side in SIDES},
+        # A white or very pale shirt gets a neutral ring, or it would vanish.
+        "kit_light": {
+            side: is_light(getattr(session, f"{side}_color") or DEFAULT_COLORS[side])
+            for side in SIDES
+        },
         "benches": [
             {"side": HOME, "team": session.home_team, "players": benches[HOME]},
             {"side": AWAY, "team": session.away_team, "players": benches[AWAY]},

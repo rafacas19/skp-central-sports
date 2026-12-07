@@ -18,3 +18,6 @@ feedback/
 
 # Production data exports (real player data) — never committed.
 backups/
+
+# Identity check screenshots (regenerated on every run of revisar_identidad.py).
+docs/identidad-prodigy/capturas/

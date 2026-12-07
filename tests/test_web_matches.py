@@ -199,11 +199,11 @@ async def test_pitch_shows_both_teams_and_the_bench_linking_to_sheets(client):
 async def test_pitch_without_lineup_shows_every_position_empty(client):
     match = await _web_match(client)
     page = await client.get(f"/dashboard/partidos/{match.id}/campo")
-    assert page.text.count('class="token home unnamed empty"') == 11
+    assert page.text.count('class="token home unnamed empty light"') == 11  # white kit: neutral ring
     assert page.text.count('class="token away unnamed empty"') == 11
     assert page.text.count(f'action="/dashboard/partidos/{match.id}/puesto/') == 22
     assert '<span class="token-name" aria-hidden="true">DFC</span>' in page.text  # role, no number
-    assert '<span class="shirt" aria-hidden="true"></span>' in page.text
+    assert '<span class="token-dot" aria-hidden="true"></span>' in page.text
 
 
 async def test_evaluated_player_is_marked_on_the_pitch(client):
@@ -441,7 +441,7 @@ async def test_a_named_player_without_dorsal_shows_a_blank_shirt(client):
     page = await client.get(f"/dashboard/partidos/{match.id}/campo")
     p = await Prospect.get(name="Luis Arias")
     chunk = page.text.split(f"/jugadores/{p.id}/evaluar")[1][:400]
-    assert '<span class="shirt" aria-hidden="true"></span>' in chunk and "L. Arias" in chunk
+    assert '<span class="token-dot" aria-hidden="true"></span>' in chunk and "L. Arias" in chunk
     assert ">?<" not in page.text
 
 
@@ -638,7 +638,6 @@ async def test_each_team_wears_the_colour_picked_on_the_formation_step(client):
     pitch = await client.get(f"/dashboard/partidos/{match.id}/campo")
     assert "--shirt: #c8102e; --ink: #ffffff;" in pitch.text  # white dorsal on red
     assert "--shirt: #ffd100; --ink: #111111;" in pitch.text  # black dorsal on yellow
-    assert 'class="bench bench-home" style="--shirt: #c8102e;' in pitch.text
     assert 'value="#c8102e"' in (await client.get(f"/dashboard/partidos/{match.id}/sistema")).text
 
 

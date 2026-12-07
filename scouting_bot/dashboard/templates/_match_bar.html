@@ -8,6 +8,7 @@
     <strong>{{ bar.title }}</strong>
     {% if bar.meta %}<span>{{ bar.meta }}</span>{% endif %}
   </div>
+  {% if match is defined and match.is_active %}<span class="badge live">En vivo</span>{% endif %}
   <details class="menu matchbar-menu" data-menu>
     <summary class="icon-button">{{ icon("more", "Más acciones") }}</summary>
     <nav class="menu-sheet" aria-label="Acciones del partido">
