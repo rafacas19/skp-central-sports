@@ -91,7 +91,7 @@ SKIP revisó el piloto completo contra las cuatro pantallas aprobadas, con el di
 - `_player_card.html`, tarjeta. "solo 1 partido" reemplaza a "1 partido" en lugar de repetirlo, y ya no sale en los jugadores sin partidos.
 - `dashboard.css`, separadores. El punto cierra el dato anterior, así que al partir el renglón queda al final ("16 años ·") y no al principio, y cada dato pasa entero al renglón siguiente.
 - `overview.html`, Decisiones. Una entrada de la leyenda por color ("A firmar y Avanzar"), y el número del título es lo que suma la franja.
-- `base.html` y `dashboard.css`, barra. Desde 1.024 px el logo y Salir van en los bordes del contenido, como en la maqueta, y el usuario sale solo con su inicial. El buscador aparece desde 1.280 px.
+- `base.html` y `dashboard.css`, barra. Desde 1.024 px el logo y Salir van en los bordes del contenido, como en la maqueta, y el usuario sale solo con su inicial. El buscador aparece desde 1.280 px. El menú en línea arranca en 880 px y no en 720, porque entre 721 y 879 (un iPad vertical) la barra se salía de la pantalla y Salir no se veía.
 - `overview.html`, la cuarta cifra queda sobre la columna de la derecha. `players.html`, los encabezados numéricos van a la derecha y todas las filas miden lo mismo.
 - `player_detail.html`, el eje del gráfico de evolución va con coma y el Resumen IA va dentro de Seguimiento, como en la maqueta.
 - `lineup.html` en el celular, cada fila es una rejilla con el puesto arriba y el dorsal y el nombre debajo, y el nombre pasa de 121 a 214 px a 360 de ancho.

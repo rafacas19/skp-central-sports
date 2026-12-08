@@ -130,8 +130,9 @@ img { max-width: 100%; }
 .icon { width: 22px; height: 22px; flex: none; }
 
 /* ── Top bar ──
-   White bar with the Prodigy logo. Phones: 52px with the Menú button; from
-   720px the sections sit inline as a selector and the user on the right. */
+   White bar with the Prodigy logo. Phones and narrow tablets: 52px with the
+   Menú button. From 880px (the six sections, the user and Salir need about
+   850px) the sections sit inline as a selector and the user on the right. */
 .topbar {
   position: sticky; top: 0; z-index: 40;
   display: flex; align-items: center; gap: var(--p-e3);
@@ -192,7 +193,7 @@ img { max-width: 100%; }
 .menu-sheet .menu-user span { display: flex; flex-direction: column; line-height: 1.3; }
 .menu-sheet .menu-user small { color: var(--p-texto-2); font-weight: 400; }
 
-@media (min-width: 720px) {
+@media (min-width: 880px) {
   .topbar { min-height: 64px; gap: var(--p-e6); padding-left: var(--p-e7); padding-right: var(--p-e7); }
   .brand img { height: 34px; }
   .topbar-section, .nav-drawer { display: none; }
@@ -230,7 +231,7 @@ img { max-width: 100%; }
     padding-right: max(var(--p-e7), env(safe-area-inset-right), calc((100% - 1320px) / 2 + var(--p-e7)));
   }
 }
-@media (min-width: 720px) and (max-width: 1023px) {
+@media (min-width: 880px) and (max-width: 1023px) {
   .topbar { gap: var(--p-e3); padding-left: var(--p-e4); padding-right: var(--p-e4); }
   .nav-inline a { padding: 7px 10px; }
 }
@@ -596,7 +597,7 @@ button.primary.danger { box-shadow: none; }
 /* Rating per match, as a line over the five decision bands. */
 .evo { overflow-x: auto; }
 .evo svg { display: block; width: 100%; min-width: 520px; height: auto; }
-.evo svg.evo-narrow { display: none; min-width: 0; }
+.evo svg.evo-narrow { display: none; min-width: 0; max-width: 400px; margin-inline: auto; }
 @media (max-width: 719px) {
   .evo svg.evo-wide { display: none; }
   .evo svg.evo-narrow { display: block; }
