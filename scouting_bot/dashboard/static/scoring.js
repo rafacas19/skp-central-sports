@@ -226,7 +226,10 @@
       next.textContent = label + " →";
       next.setAttribute("aria-label", "Siguiente sección: " + label);
     }
-    if (history.replaceState) history.replaceState(null, "", "#" + sections[index].id);
+    // Only when the scout moves between sections. Writing the fragment while
+    // the page is still loading made the browser jump to that section on load,
+    // hiding the player's name and rating at the top of the sheet.
+    if (focus && history.replaceState) history.replaceState(null, "", "#" + sections[index].id);
     if (focus) {
       var title = sections[index].querySelector(".sheet-section-title");
       window.scrollTo({ top: 0 });

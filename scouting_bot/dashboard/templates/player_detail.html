@@ -53,20 +53,26 @@
     {% if chart %}
     <section class="panel">
       <h2>Evolución por partido <span class="title-note">cada punto con el color de su nota</span></h2>
-      <div class="evo">
-        <svg viewBox="0 0 {{ chart.width }} {{ chart.height }}" role="img" aria-label="Valoraciones de {{ player.name }}, de la más antigua a la más reciente">
-          {% for b in chart.bands %}
-          <rect class="evo-band n{{ b.level }}" x="{{ chart.left }}" y="{{ b.y }}" width="{{ chart.plot_width }}" height="{{ b.height }}"/>
-          {% if b.named %}<text class="evo-band-label n{{ b.level }}" x="{{ chart.right - 8 }}" y="{{ b.y + 16 }}">{{ b.label }}</text>{% endif %}
+      {# Two drawings of the same chart: the wide one, and one drawn at the
+         width of a phone card so its text keeps its size. CSS shows one. #}
+      {% macro evo_svg(c, cls) %}
+        <svg class="{{ cls }}" viewBox="0 0 {{ c.width }} {{ c.height }}" role="img" aria-label="Valoraciones de {{ player.name }}, de la más antigua a la más reciente">
+          {% for b in c.bands %}
+          <rect class="evo-band n{{ b.level }}" x="{{ c.left }}" y="{{ b.y }}" width="{{ c.plot_width }}" height="{{ b.height }}"/>
+          {% if b.named %}<text class="evo-band-label n{{ b.level }}" x="{{ c.right - 8 }}" y="{{ b.y + 16 }}">{{ b.label }}</text>{% endif %}
           {% endfor %}
-          {% for t in chart.ticks %}<text class="evo-tick" x="{{ chart.left - 10 }}" y="{{ t.y + 4 }}">{{ t.value }}</text>{% endfor %}
-          <polyline class="evo-line" points="{{ chart.line }}"/>
-          {% for p in chart.points %}
+          {% for t in c.ticks %}<text class="evo-tick" x="{{ c.left - 10 }}" y="{{ t.y + 4 }}">{{ "%.1f" | format(t.value) | replace(".", ",") }}</text>{% endfor %}
+          <polyline class="evo-line" points="{{ c.line }}"/>
+          {% for p in c.points %}
           <circle class="evo-point n{{ p.level }}" cx="{{ p.x }}" cy="{{ p.y }}" r="7"/>
           <text class="evo-value" x="{{ p.x }}" y="{{ p.y - 13 }}">{{ p.rating | valoracion }}</text>
-          {% if p.labelled %}<text class="evo-date" x="{{ p.x }}" y="{{ chart.height - 8 }}">{{ (p.date | fecha)[:5] }}</text>{% endif %}
+          {% if p.labelled %}<text class="evo-date" x="{{ p.x }}" y="{{ c.height - 8 }}">{{ (p.date | fecha)[:5] }}</text>{% endif %}
           {% endfor %}
         </svg>
+      {% endmacro %}
+      <div class="evo">
+        {{ evo_svg(chart, "evo-wide") }}
+        {% if chart_narrow %}{{ evo_svg(chart_narrow, "evo-narrow") }}{% endif %}
       </div>
     </section>
     {% endif %}
@@ -207,21 +213,17 @@
       </div>
       <p class="hint muted">Al marcar un estado se guarda la fecha de hoy como último contacto.</p>
       {% endif %}
-    </section>
-
-    {% if summary.text or summary.failed %}
-    <section class="panel">
+      {# The AI summary sits under the follow-up, as in the approved screen. #}
       {% if summary.text %}
       <div class="ai-summary"><strong class="ai-summary-title">Resumen IA</strong>{{ summary.text }}</div>
       {% if summary.refreshing %}
-      <p class="muted">Hay observaciones nuevas — el resumen se está actualizando; recarga en un momento.</p>
+      <p class="muted">Hay observaciones nuevas. El resumen se está actualizando, recarga en un momento.</p>
       {% endif %}
-      {% else %}
-      <h2>Resumen IA</h2>
-      <p class="muted">No se pudo generar el resumen ahora mismo; las notas completas están abajo.</p>
+      {% elif summary.failed %}
+      <div class="ai-summary"><strong class="ai-summary-title">Resumen IA</strong>No se pudo generar el resumen ahora mismo. Las notas completas están abajo.</div>
       {% endif %}
     </section>
-    {% endif %}
+
 
     {% if squads or (squad_options and can_write) %}
     <section class="panel squads">

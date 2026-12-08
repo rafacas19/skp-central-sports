@@ -4,7 +4,7 @@
 <p><a class="back" href="/dashboard/partidos">← Partidos</a></p>
 <div class="page-head">
   <div>
-    {% if match.is_active %}<p class="page-flag"><span class="badge live">{{ "En curso" if match.is_web else "En vivo" }}</span></p>{% endif %}
+    {% if match.is_active %}<p class="page-flag"><span class="badge live">En vivo</span></p>{% endif %}
     <h1>{{ match.home_team }} vs {{ match.away_team }}</h1>
   </div>
   <div class="chips">

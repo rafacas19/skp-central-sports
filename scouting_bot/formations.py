@@ -113,12 +113,30 @@ def get_formation(name: str | None) -> tuple[str, tuple[Slot, ...]]:
     return DEFAULT_FORMATION, FORMATIONS[DEFAULT_FORMATION]
 
 
+# How far up the pitch a slot sits, as a share of the whole pitch measured
+# from its own goal line: (slot depth y, % of the pitch). A plain y / 2 left
+# only 7.5 % between the goalkeeper and his back line, less than a player's
+# circle and name need on a phone, so his rating sat on the centre-backs'
+# names. The back line moves 2.5 points forward and the room comes out of the
+# wide gap between midfield and attack; the goalkeeper, the line of the
+# strikers (y 89) and the halfway line stay where they were.
+_DEPTH = ((0, 0.0), (12, 6.0), (27, 16.0), (46, 25.5), (66, 34.0), (89, 44.5), (100, 50.0))
+
+
+def _depth(y: float) -> float:
+    for (y0, d0), (y1, d1) in zip(_DEPTH, _DEPTH[1:]):
+        if y <= y1:
+            return d0 + (y - y0) * (d1 - d0) / (y1 - y0)
+    return _DEPTH[-1][1]
+
+
 def pitch_point(slot: Slot, away: bool) -> tuple[float, float]:
     """(left %, top %) of a slot on the full vertical pitch.
 
     The home side defends the bottom goal and the away side the top one, so
-    both teams are read facing each other — the away side is mirrored in both
+    both teams are read facing each other. The away side is mirrored in both
     axes, which keeps each team's left winger on its own left."""
+    depth = round(_depth(slot.y), 2)
     if away:
-        return 100 - slot.x, slot.y / 2
-    return slot.x, 100 - slot.y / 2
+        return 100 - slot.x, depth
+    return slot.x, round(100 - depth, 2)

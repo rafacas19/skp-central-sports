@@ -69,6 +69,17 @@ def test_rating_chart_places_points_left_to_right_and_best_on_top():
     assert {5, 4, 2} <= {b["level"] for b in chart["bands"]}
 
 
+def test_the_phone_chart_fits_its_width_without_band_names():
+    from scouting_bot.dashboard.charts import NARROW_WIDTH
+
+    chart = rating_chart(_history(3.9, 4.6, 2.0, 4.1, 3.3), width=NARROW_WIDTH)
+    assert chart["width"] == NARROW_WIDTH
+    # The last point and its value label stay inside the drawing.
+    assert all(chart["left"] < p["x"] <= chart["right"] - 18 for p in chart["points"])
+    assert not any(b["named"] for b in chart["bands"])
+    assert sum(p["labelled"] for p in chart["points"]) <= 3
+
+
 # ── "Promedio por sección" on the player page ─────────────────────────────────
 async def test_section_averages_match_the_profile_report(storage):
     from scouting_bot.dashboard.profile_report import (

@@ -9,7 +9,7 @@
   <div class="sheet-who">
     <h1>{{ "Sin identificar" if player.unnamed and player.number is not none else player.name }}</h1>
     <p class="sheet-sub">
-      {% if player.team %}{{ player.team }}{% endif %}{% if player.position %} · {{ player.position }}{% endif %} · {{ match.date | fecha }}
+      <span class="dots">{% if player.team %}<span>{{ player.team }}</span>{% endif %}{% if player.position %}<span>{{ player.position }}</span>{% endif %}<span>{{ match.date | fecha }}</span></span>
       {% if profile and scored and not complete %}<span class="badge single" data-incomplete>incompleto</span>{% endif %}
     </p>
   </div>

@@ -41,9 +41,10 @@
   <div class="player-card-foot dots">
     {% if p.foot %}<span>Pie {{ p.foot }}</span>{% endif %}
     {% if p.market_value_usd %}<span>{{ p.market_value_usd | valor }}</span>{% endif %}
-    <span>{{ p.matches }} partido{{ "s" if p.matches != 1 }}</span>
+    {# "solo 1 partido" warns that the rating rests on a single match, so it
+       takes the place of the count instead of repeating it. #}
+    {% if p.matches == 1 %}<span>solo 1 partido</span>{% else %}<span>{{ p.matches }} partidos</span>{% endif %}
     <span>{{ p.observations }} obs.</span>
-    {% if p.single_match %}<span>solo 1 partido</span>{% endif %}
   </div>
 </a>
 {% endmacro %}

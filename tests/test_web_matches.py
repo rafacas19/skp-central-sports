@@ -222,10 +222,21 @@ async def test_evaluated_player_is_marked_on_the_pitch(client):
 
 def test_away_side_is_mirrored_on_the_top_half():
     left_back = FORMATIONS["4-3-3"][1]
-    assert pitch_point(left_back, away=False) == (12, 84.5)
-    assert pitch_point(left_back, away=True) == (88, 15.5)
+    assert pitch_point(left_back, away=False) == (12, 82.0)
+    assert pitch_point(left_back, away=True) == (88, 18.0)
     for slots in FORMATIONS.values():
         assert len(slots) == 11 and slots[0].role == "Portero"
+
+
+def test_the_back_line_leaves_room_for_the_goalkeeper():
+    # On a 366 px phone pitch a player's circle and name take about 52 px
+    # (9.2 % of its height): the back line must clear the goalkeeper by that.
+    for name, slots in FORMATIONS.items():
+        _, keeper = pitch_point(slots[0], away=False)
+        nearest = max(pitch_point(s, away=False)[1] for s in slots[1:])
+        assert keeper - nearest >= 9.3, name
+        # The halfway line and the strikers stay put.
+        assert all(50 < pitch_point(s, away=False)[1] < 100 for s in slots)
 
 
 def test_short_name():
