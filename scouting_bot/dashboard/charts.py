@@ -22,13 +22,20 @@ _FLOOR, _CEILING = 1.0, 5.0
 _MAX_LABELS = 7
 
 
-def rating_chart(history: list[dict]) -> dict | None:
+# The phone version: drawn at the width of a card on a phone, so the text keeps
+# its size instead of the 640-wide chart shrinking (or scrolling) to fit.
+NARROW_WIDTH = 320
+
+
+def rating_chart(history: list[dict], width: int = WIDTH) -> dict | None:
     """Points, line and decision bands for a rating history, or None when there
     are fewer than two ratings (one rating is not an evolution).
 
     The vertical axis always ends at 5 and starts half a point below the lowest
     rating (never under 1), so a player who moves between 3,9 and 4,6 is not
-    flattened against the top of a 1–5 chart."""
+    flattened against the top of a 1–5 chart. A narrow chart (under 480) leaves
+    out the names of the bands, whose colours already say the level, and puts
+    fewer dates under the plot."""
     if len(history) < 2:
         return None
     lowest = min(_CEILING, max(_FLOOR, min(h["rating"] for h in history)))
@@ -40,10 +47,11 @@ def rating_chart(history: list[dict]) -> dict | None:
         clamped = min(high, max(low, rating))
         return round(_TOP + (high - clamped) / (high - low) * plot_h, 1)
 
-    plot_w = WIDTH - _LEFT - _RIGHT
-    first, last = _LEFT + _INSET, WIDTH - _RIGHT - _LABELS
+    narrow = width < 480
+    plot_w = width - _LEFT - _RIGHT
+    first, last = _LEFT + _INSET, width - _RIGHT - (_INSET + 6 if narrow else _LABELS)
     step = (last - first) / (len(history) - 1)
-    every = -(-len(history) // _MAX_LABELS)  # ceil
+    every = -(-len(history) // (3 if narrow else _MAX_LABELS))  # ceil
     points = []
     for i, h in enumerate(history):
         points.append({
@@ -64,7 +72,7 @@ def rating_chart(history: list[dict]) -> dict | None:
             "label": RATING_DECISIONS[level],
             "y": top,
             "height": round(bottom - top, 1),
-            "named": bottom - top >= 20,
+            "named": not narrow and bottom - top >= 20,
         })
     tick_step = 0.5 if high - low <= 2 else 1.0
     ticks, value = [], high
@@ -72,11 +80,11 @@ def rating_chart(history: list[dict]) -> dict | None:
         ticks.append({"value": value, "y": y(value)})
         value -= tick_step
     return {
-        "width": WIDTH,
+        "width": width,
         "height": HEIGHT,
         "left": _LEFT,
         "plot_width": plot_w,
-        "right": WIDTH - _RIGHT,
+        "right": width - _RIGHT,
         "bands": bands,
         "ticks": ticks,
         "line": " ".join(f"{p['x']},{p['y']}" for p in points),

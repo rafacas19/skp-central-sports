@@ -596,6 +596,11 @@ button.primary.danger { box-shadow: none; }
 /* Rating per match, as a line over the five decision bands. */
 .evo { overflow-x: auto; }
 .evo svg { display: block; width: 100%; min-width: 520px; height: auto; }
+.evo svg.evo-narrow { display: none; min-width: 0; }
+@media (max-width: 719px) {
+  .evo svg.evo-wide { display: none; }
+  .evo svg.evo-narrow { display: block; }
+}
 .evo-band { fill: var(--c); fill-opacity: 0.1; }
 .evo-band-label { fill: var(--c); font-size: var(--p-t-min); font-weight: 700; text-anchor: end; }
 .evo-line { fill: none; stroke: var(--p-navy); stroke-width: 3; stroke-linejoin: round; stroke-linecap: round; }
@@ -677,7 +682,7 @@ th, td { padding: var(--p-e3) var(--p-e4); border-bottom: 1px solid var(--p-line
 th { font-size: var(--p-t-sec); font-weight: 600; color: var(--p-texto-2); white-space: nowrap; }
 :where(tr:last-child) td { border-bottom: none; }
 td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
-td.rating { white-space: nowrap; height: 28px; }
+td.rating { white-space: nowrap; height: calc(28px + 2 * var(--p-e3) + 1px); }
 .table-scroll { overflow-x: auto; }
 
 /* ── Filters ── */
@@ -873,7 +878,7 @@ main > .inline-form { margin: 0 0 var(--p-e4); }
   border: 2px dashed var(--p-punteado); box-shadow: none;
 }
 .token-name {
-  max-width: 100%; margin-top: 2px;
+  max-width: 86px; margin-top: 2px;
   font-size: var(--p-t-sec); font-weight: 600; line-height: 1.2;
   color: var(--p-navy); text-align: center;
   text-shadow: 0 0 2px var(--p-blanco), 0 0 2px var(--p-blanco), 0 0 3px var(--p-blanco);
@@ -1066,14 +1071,19 @@ main > .inline-form { margin: 0 0 var(--p-e4); }
 .lineup-table td { padding: var(--p-e1) 6px; }
 .lineup-table td:first-child { width: 34%; font-size: var(--p-t-sec); }
 .lineup-table td:nth-child(2) { width: 76px; }
-/* On a phone the name gets the room: the role column narrows (its text wraps)
-   and the dorsal takes two or three digits. The table keeps its own layout,
-   not the scrolling block other tables become on a phone. */
+/* On a phone each row is a small grid: the position as a label on top, then
+   the dorsal (64px) and the name with the rest of the width, so a full name
+   fits. The header keeps the two column names over their fields. */
 @media (max-width: 719px) {
-  main table.lineup-table:not(.stack):not(.stack-wide) { display: table; width: 100%; table-layout: fixed; overflow: visible; }
-  .lineup-table th:first-child, .lineup-table td:first-child { width: 26%; }
-  .lineup-table td:first-child { font-size: var(--p-t-min); }
-  .lineup-table th:nth-child(2), .lineup-table td:nth-child(2) { width: 64px; }
+  main table.lineup-table:not(.stack):not(.stack-wide) { display: block; overflow: visible; }
+  .lineup-table thead, .lineup-table tbody { display: block; }
+  .lineup-table tr {
+    display: grid; grid-template-columns: 64px minmax(0, 1fr); gap: var(--p-e1) var(--p-e2);
+    padding: var(--p-e2) 0; border-bottom: 1px solid var(--p-linea);
+  }
+  .lineup-table th, .lineup-table td, .lineup-table td:first-child, .lineup-table td:nth-child(2) { display: block; width: auto; padding: 0; border: 0; }
+  .lineup-table th:first-child { display: none; }
+  .lineup-table td:first-child { grid-column: 1 / -1; font-size: var(--p-t-min); }
 }
 .lineup-bench-head { font-size: var(--p-t-min); font-weight: 700; text-transform: uppercase; color: var(--p-navy); }
 .steps { display: flex; align-items: center; gap: var(--p-e2); margin: 0 0 var(--p-e4); padding: 0; counter-reset: paso; font-size: var(--p-t-sec); }

@@ -94,7 +94,8 @@ SKIP revisó el piloto completo contra las cuatro pantallas aprobadas, con el di
 - `base.html` y `dashboard.css`, barra. Desde 1.024 px el logo y Salir van en los bordes del contenido, como en la maqueta, y el usuario sale solo con su inicial. El buscador aparece desde 1.280 px.
 - `overview.html`, la cuarta cifra queda sobre la columna de la derecha. `players.html`, los encabezados numéricos van a la derecha y todas las filas miden lo mismo.
 - `player_detail.html`, el eje del gráfico de evolución va con coma y el Resumen IA va dentro de Seguimiento, como en la maqueta.
-- `lineup.html` en el celular, el nombre tiene más ancho.
+- `lineup.html` en el celular, cada fila es una rejilla con el puesto arriba y el dorsal y el nombre debajo, y el nombre pasa de 121 a 214 px a 360 de ancho.
+- `charts.py` y `player_detail.html`, en el celular el gráfico de evolución se dibuja al ancho de la tarjeta (320) sin los nombres de las franjas, en lugar de salirse de ella con barra horizontal.
 - Textos, "En vivo" también en el detalle del partido (decía "En curso"), SKIP en mayúsculas en el pie, y sin raya ni punto y coma en las ayudas.
 
 Queda para decidir, sin cambio en esta rama.
